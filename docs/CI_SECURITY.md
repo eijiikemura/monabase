@@ -114,22 +114,38 @@ GitHub-hosted jobs locally.
 
 ### Build-tool compatibility overrides
 
-The root lockfile pins `joi` to 17.13.9 and glob versions 9 and newer to 14.0.3
+The root lockfile pins `joi` to 17.13.9 and glob versions 9 and newer to 14.0.6
 for GHSA-4528-x5fx-h6hg and GHSA-3g3m-2fjr-6pw4. Legacy glob v7 retains its
 callback interface; its minimatch dependency is replaced as described below.
 
 For GHSA-g3hv-75wg-m249, every minimatch dependency resolves through the private
 [`scripts/minimatch-compat`](../scripts/minimatch-compat/README.md) package to
-the official `minimatch@11.0.3` tarball, recorded as the `minimatch-v11` npm alias.
+the official `minimatch@11.0.10` tarball, recorded as the `minimatch-v11` npm alias.
 Older consumers expect a callable CommonJS export and glob v7 expects compiled
 parts with raw-pattern metadata and `String.match` support. The bridge adapts
 these interfaces to upstream's nonrecursive matcher; it does not reintroduce a
 regex matcher or suppress audit findings. ESM/CommonJS share constructors and
 the GLOBSTAR symbol. Keep the local package and lockfile together when cloning.
 
+`cross-spawn` is pinned to 7.1.0 for the Windows batch-file injection advisory
+[GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
+Glob 14.0.6 also fixes ignore-pattern expansion limits
+([GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c));
+this resolves the inherited quick-temp/rimraf findings without replacing their APIs.
+
+All build-time tar dependencies route through
+[`scripts/tar-compat`](../scripts/tar-compat/README.md) to official tar 8.0.5.
+Node-gyp's Node-writable extraction boundary is adapted to v8's input/promise API;
+the patched upstream parser and containment checks remain intact. No vulnerable
+v7 parser is retained. Do not replace this with a bare v8 override: it would break
+node-gyp's streaming extraction. This bridge requires Node.js 22 or later and is
+not a runtime database dependency.
+
 [`tests/build-dependency-compat.test.cjs`](../tests/build-dependency-compat.test.cjs)
 exercises both module interfaces, React lint rules, old/new glob traversal,
-ASAR packing/unpacking, directory comparison and wait-on configuration. After
+ASAR packing/unpacking, directory comparison, wait-on configuration, tar
+file/stream completion and malicious-archive rejection. A Windows-only branch
+also checks native command shims without executing argument shell operators. After
 updates, verify clean installation using the CI Node.js/npm versions as well as
 local versions. A successful incremental install alone does not establish that
 `npm ci` will reproduce the dependency tree. Remove compatibility overrides once

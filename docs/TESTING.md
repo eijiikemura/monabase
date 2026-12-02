@@ -2473,3 +2473,26 @@ See [DATA_VALIDATION.md](DATA_VALIDATION.md) for the user workflow, formats and 
 A fully separate disposable MySQL alternative is `MONABASE_MYSQL_DATABASE_DISPOSABLE=1 node --test tests/disposable/quality-mysql.test.cjs`. It uses the existing isolated-container helper and leaves the usual MySQL configuration untouched. Required function-creation capabilities must be available; a privilege/setup failure is not a skipped or successful test.
 
 Closed data-validation dialogs retain their working state but are removed from layout, so visible-control queries cannot select their hidden Close button. The quality UI suite checks this and exits Electron with a nonzero status on assertion failure.
+
+
+## Regression-suite AI assistant
+
+`tests/regression-ai.test.cjs` checks the shared online/offline prompt, immutable baseline expectations, exact routine/overload/fingerprint contracts, invalid JSON and definition-resolution failures. `tests/e2e/quality.cjs` exercises English/Japanese Oracle, PostgreSQL and MySQL screens with simulated IPC: request-file export with zero AI calls, external JSON adoption, explicit send consent and no routine execution on import/adoption.
+
+The optional paid effect check is isolated behind the existing opt-in entry point:
+
+```sh
+MONABASE_TEST_CONFIG=local/db-tests.json MONABASE_DB_TEST_ALLOW_WRITE=1 MONABASE_MYSQL_DISPOSABLE=1 npm run test:ai:live -- --allow-paid --suite=regression --model=gpt-6-luna
+```
+
+Run only after a fresh explicit user request and temporary key supplied on non-echoing stdin. CI refuses it. At most three serial requests, one per database, with 4096 completion tokens each; stop on failure, save the response before validation, and never retry successful calls. `--from=1` or `--from=2` resumes only untested DBs after review. The MySQL target is the disposable localhost:13306/mb_test fixture; Oracle/PostgreSQL use the dedicated test settings. Only per-run MBT functions and fixed verification SELECTs are created/executed, with cleanup on success/failure. Free-form AI SQL or generated DDL is never applied. Independently computed fees and SQL check rows must match, and a deliberate expectation mismatch must fail and stop later cases. All response reports are ignored local data and exclude credentials.
+
+The check explicitly casts SQL-check numeric values to text with two decimals, so integer/decimal driver encodings are deterministic. A prior failure must remain recorded as failed; do not normalize arbitrary expected values or silently change a generated case to make it pass. Saved response verification can be replayed with no API calls via the effect module's `verifySaved` helper when the original reviewed request/source still match.
+
+The Oracle native tablespace integration harness uses a 30-second readiness budget (unit harness defaults remain five seconds). A measured local metadata response took 5.3 seconds and completed successfully; the shorter deadline was a test timeout, not a failed catalog request. This changes no product timeout, permission or transaction behavior.
+
+## Build dependency security compatibility
+
+`node --test tests/build-dependency-compat.test.cjs` exercises patched minimatch/glob exports and traversal, ASAR packing, temporary-directory consumers, tar file/gzip/stream creation and extraction, and process arguments. Invalid archive/traversal/link fixtures verify that the tar bridge retains upstream rejection. Windows command-shim checks execute on Windows; macOS does not claim those results.
+
+The `tar` and `minimatch` local compatibility packages under `scripts/` must be present with the lockfile during clean installs. They are development dependencies, not app runtime code. See [CI security](CI_SECURITY.md#build-tool-compatibility-overrides) before changing the overrides.

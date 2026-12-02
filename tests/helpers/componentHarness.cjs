@@ -7,7 +7,7 @@ const { loadTypeScript } = require('./loadTypeScript.cjs');
 const { createHookHarness } = require('./renderHook.cjs');
 
 // Render real component functions; replace visual libraries and external boundaries only.
-function componentHarness(file, props, { dependencies = {}, globals = {}, name = 'default', themeMode = 'light' } = {}) {
+function componentHarness(file, props, { dependencies = {}, globals = {}, reactOverrides = {}, name = 'default', themeMode = 'light' } = {}) {
   const hooks = createHookHarness(), translations = [], stateWrites = [];
   const React = { ...hooks.react, Fragment: Symbol.for('react.fragment'), Component: require('react').Component,
     memo: component => component, forwardRef: component => input => component(input, input.ref),
@@ -15,7 +15,7 @@ function componentHarness(file, props, { dependencies = {}, globals = {}, name =
     createContext: value => ({ value }), useContext: context => context.value,
     useState: initial => { const [value, setValue] = hooks.react.useState(initial); return [value, update => { stateWrites.push(update); setValue(update); }]; },
     useId: () => hooks.react.useRef('component-test-id').current,
-    useSyncExternalStore: (subscribe, getSnapshot) => { hooks.react.useEffect(() => subscribe(() => {}), [subscribe]); return getSnapshot(); }
+    useSyncExternalStore: (subscribe, getSnapshot) => { hooks.react.useEffect(() => subscribe(() => {}), [subscribe]); return getSnapshot(); }, ...reactOverrides
   };
   const t = (key, values) => { translations.push({ key, values }); return key; };
   const theme = require('@mui/material/styles').createTheme({ palette: { mode: themeMode } });

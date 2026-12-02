@@ -206,3 +206,24 @@ these local commands.
 ### Data validation captures (2026-11-26)
 
 The three shared validation tools add `data-masking.png`, `result-comparison.png` and `stored-regression.png` in both `manual/en/` and `manual/ja/`. These are actual production-renderer screens using the quality UI fixture with fictional values and simulated IPC. Oracle is the pictured workspace; all three database badges describe capability, not separate DB screenshots. English/Japanese settings are supplied before loading each screen. No live DB or AI service is contacted, and personal application settings are untouched. Captures are 1600 pixels wide. The regression case JSON is entered compactly through the normal editor so that the successful outcome and execution controls fit in the capture.
+
+## Localized README feature tours
+
+The default [README](../README.md) is Japanese. [README.en.md](../README.en.md) is the English edition; both link to each other. The previous root README.ja.md content now lives in README.md. The website remains English-first with Japanese localization.
+
+- Japanese: [monabase-overview.ja.gif](screenshots/monabase-overview.ja.gif)
+- English: [monabase-overview.en.gif](screenshots/monabase-overview.en.gif)
+
+Each silent GIF is 1120 × 720, loops indefinitely, and lasts 19.6 seconds. It presents SQL, Git history/diffs, AI coding, trace replay, ER diagrams, data generation and stored regression tests. These are animated crops of actual localized UI stills with fictional data, rather than a continuous recording of live actions. No new database execution or paid AI request is needed. The Oracle UI captures do not demonstrate every supported DB; the ER capture is PostgreSQL.
+
+Sources are the existing localized images under manual/en and manual/ja, plus the reviewed git-source-history.png / git-source-history-ja.png and er-diagram.png / er-diagram-ja.png captures above. Original images are not changed. AI responses in the manual fixture are illustrative UI evidence, not a new live response. The overview does not claim to demonstrate the regression AI dialog.
+
+To reproduce, use an existing Python/Pillow environment:
+
+```sh
+python3 scripts/generate-readme-gifs.py
+# Replace only these generated GIFs intentionally:
+python3 scripts/generate-readme-gifs.py --overwrite
+```
+
+The script prints source SHA-256 values, crop coordinates and output verification as JSON. It checks every GIF frame, dimensions, loop metadata, duration and a 5 MiB file budget. Use --ja-font / --en-font for suitable local font paths on systems without the detected fonts. Font files are not distributed in the repository. Review the rendered captions and UI at full size before replacing GIFs.

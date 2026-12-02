@@ -6,7 +6,7 @@ named exports, so replacing every old dependency with v11 directly breaks tools
 such as ESLint's React rules, directory comparison and ASAR packaging.
 
 This private local package delegates both interfaces to the unmodified upstream
-`minimatch@11.0.3`, installed under the `minimatch-v11` npm alias. It contains no
+`minimatch@11.0.10`, installed under the `minimatch-v11` npm alias. It contains no
 matching implementation or advisory suppression. For legacy glob v7 it adds raw
 pattern metadata and a `Symbol.match` adapter to upstream's compiled matchers;
 matching still uses upstream's nonrecursive `test()` instead of a generated regex.

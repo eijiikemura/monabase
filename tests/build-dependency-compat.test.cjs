@@ -8,6 +8,8 @@ const path = require('node:path');
 const { createRequire } = require('node:module');
 const { promisify } = require('node:util');
 const { test } = require('node:test');
+const { pipeline } = require('node:stream/promises');
+const { Readable, Writable } = require('node:stream');
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'monabase-build-compat-'));
@@ -49,6 +51,10 @@ test('Patched matching supports callable CommonJS, named ESM and legacy glob opt
   assert.deepEqual(match.match(['a.js', 'b.txt'], '*.js'), ['a.js']);
   assert.deepEqual(match.braceExpand('a.{js,ts}'), ['a.js', 'a.ts']);
   assert.equal(match.defaults({ dot: true })('.hidden.js', '*.js'), true);
+  for (const literal of ['[report].txt', 'file?.js', 'a*b.js', '(value).txt']) {
+    assert.equal(match(literal, match.escape(literal)), true);
+    assert.equal(match('other-file', match.escape(literal)), false);
+  }
 });
 
 test('ESLint React rules still report forbidden prop patterns and honor allowed components', () => {
@@ -104,4 +110,74 @@ test('Patched wait-on validation accepts the existing file resource contract', a
   await require('wait-on')({ resources: [path.join(source, 'main.js')], timeout: 2000, interval: 20, window: 0 });
   const result = require('joi').string().email({ multiple: true }).validate('first@example.com,second@example.com');
   assert.equal(result.error, undefined);
+});
+
+test('Patched tar preserves builder archives and node-gyp file/stream extraction completion', async t => {
+  const { root, source } = fixture(t), tar = require('tar');
+  const esm = await import('tar');
+  assert.equal(esm.create, tar.create); assert.equal(esm.extract, tar.extract);
+  const archive = path.join(root, 'headers.tgz');
+  await tar.create({ file: archive, gzip: true, cwd: source, prefix: 'headers', portable: true }, ['.']);
+  for (const streaming of [false, true]) {
+    const destination = path.join(root, streaming ? 'stream' : 'file'); fs.mkdirSync(destination);
+    const options = { cwd: destination, strip: 1, filter: name => name.endsWith('.js'), strict: true };
+    if (streaming) await pipeline(fs.createReadStream(archive, { highWaterMark: 31 }), tar.extract(options));
+    else await tar.extract({ ...options, file: archive });
+    assert.equal(fs.readFileSync(path.join(destination, 'main.js'), 'utf8'), 'module.exports = 1;');
+    assert.equal(fs.readFileSync(path.join(destination, 'nested/helper.js'), 'utf8'), 'module.exports = 2;');
+    assert.ok(!fs.existsSync(path.join(destination, 'nested/ignored.txt')));
+  }
+  const buffer = [];
+  await pipeline(tar.create({ cwd: source }, ['main.js']), new Writable({ write(chunk, _encoding, done) { buffer.push(chunk); done(); } }));
+  const syncDestination = path.join(root, 'sync'); fs.mkdirSync(syncDestination);
+  tar.x({ input: Buffer.concat(buffer), cwd: syncDestination, sync: true });
+  assert.equal(fs.readFileSync(path.join(syncDestination, 'main.js'), 'utf8'), 'module.exports = 1;');
+  const entries = []; await tar.t({ file: archive, onReadEntry: entry => entries.push(entry.path) });
+  assert.ok(entries.some(name => name.endsWith('main.js')));
+});
+
+test('Patched tar stream rejects corrupt input without hanging or reporting successful extraction', async t => {
+  const { root } = fixture(t);
+  await assert.rejects(pipeline(Readable.from([Buffer.alloc(1024, 120)], { objectMode: false }), require('tar').extract({ cwd: root, strict: true })));
+  assert.deepEqual(fs.readdirSync(root), ['source']);
+});
+
+function archiveEntry(name, content = '', linkpath = '', type = '0') {
+  const header = Buffer.alloc(512), data = Buffer.from(content);
+  header.write(name, 0, 100); header.write('0000644\0', 100); header.write('0000000\0', 108); header.write('0000000\0', 116);
+  header.write(data.length.toString(8).padStart(11, '0')+'\0', 124); header.write('00000000000\0', 136); header.fill(32, 148, 156);
+  header.write(type, 156); header.write(linkpath, 157, 100); header.write('ustar\0', 257); header.write('00', 263);
+  header.write([...header].reduce((sum, byte) => sum+byte, 0).toString(8).padStart(6, '0')+'\0 ', 148);
+  return Buffer.concat([header, data, Buffer.alloc((512-data.length%512)%512)]);
+}
+
+test('Patched tar refuses traversal and symlink escapes through the compatibility stream', async t => {
+  const { root } = fixture(t), destination = path.join(root, 'unpacked'); fs.mkdirSync(destination);
+  const outside = path.join(root, 'outside'); fs.mkdirSync(outside);
+  const attack = Buffer.concat([
+    archiveEntry('../escape.txt', 'unsafe'),
+    archiveEntry('link', '', '../outside', '2'),
+    archiveEntry('link/injected.txt', 'unsafe'),
+    Buffer.alloc(1024),
+  ]);
+  const warnings = [];
+  await pipeline(Readable.from([attack]), require('tar').extract({ cwd: destination, onwarn: code => warnings.push(code) }));
+  assert.ok(warnings.length > 0);
+  assert.ok(!fs.existsSync(path.join(root, 'escape.txt')));
+  assert.deepEqual(fs.readdirSync(outside), []);
+});
+
+test('Patched spawn preserves arguments without evaluating shell metacharacters', t => {
+  const input = 'literal & | > " value';
+  const result = require('cross-spawn').sync(process.execPath, ['-e', 'process.stdout.write(process.argv[1])', input], { encoding: 'utf8' });
+  assert.equal(result.status, 0); assert.equal(result.stdout, input);
+  if (process.platform === 'win32') {
+    const { root } = fixture(t), script = path.join(root, 'echo argument.cjs'), batch = path.join(root, 'echo argument.cmd');
+    const sentinel = path.join(root, 'must-not-exist.txt');
+    fs.writeFileSync(script, 'process.stdout.write(process.argv[2]);');
+    fs.writeFileSync(batch, `@echo off\r\n"${process.execPath}" "${script}" %*\r\n`);
+    const argument = `value & echo unsafe > "${sentinel}"`;
+    const spawned = require('cross-spawn').sync(batch, [argument], { encoding: 'utf8' });
+    assert.equal(spawned.status, 0); assert.equal(spawned.stdout, argument); assert.ok(!fs.existsSync(sentinel));
+  }
 });

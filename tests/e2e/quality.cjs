@@ -4,13 +4,16 @@ const {app,BrowserWindow,ipcMain}=require('electron');
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const root=path.resolve(__dirname,'../..'),temporary=fs.mkdtempSync(path.join(os.tmpdir(),'monabase-quality-ui-'));
 app.disableHardwareAcceleration();app.setPath('userData',path.join(temporary,'profile'));
-let db='oracle',language='en',saved=[],calls=0,checkCalls=0,win;
+let db='oracle',language='en',saved=[],calls=0,checkCalls=0,aiCalls=0,aiEnabled=false,win;
 const settings=require('../../electron/services/settings').createSettingsStore({app:{isReady:()=>true,getLocale:()=>language},SETTINGS_FILE:path.join(temporary,'settings.json'),t:k=>k,setLanguage(){}}).load();
 ipcMain.handle('load-settings',()=>({...settings,language}));
 ipcMain.handle('get-connections',()=>[{name:'Quality fixture',dbType:db,user:'test',database:'test',host:'fixture.invalid',password:''}]);
-for(const [channel,value]of Object.entries({'connect-db':{success:true},'get-schemas':{success:true,schemas:['test']},'get-db-info':{success:true,info:'Quality fixture'},'get-ai-settings':{success:true,isAiEnabled:false},'git-status-check':{success:true,isRepo:false},'get-sql-history':[],'get-objects':{success:true,objects:[]},'get-columns':{success:true,columns:[]},'get-app-version':'1.1.1','report-focus-state':{},'get-focus-diagnostics':[],'execute-sql-bg':{success:true,rows:[]}}))ipcMain.handle(channel,()=>value);
+for(const [channel,value]of Object.entries({'connect-db':{success:true},'get-schemas':{success:true,schemas:['test']},'get-db-info':{success:true,info:'Quality fixture'},'git-status-check':{success:true,isRepo:false},'get-sql-history':[],'get-objects':{success:true,objects:[]},'get-columns':{success:true,columns:[]},'get-app-version':'1.1.1','report-focus-state':{},'get-focus-diagnostics':[],'execute-sql-bg':{success:true,rows:[]}}))ipcMain.handle(channel,()=>value);
+ipcMain.handle('get-ai-settings',()=>({isAiEnabled:aiEnabled}));
+ipcMain.handle('ask-ai',(_event,prompt)=>{aiCalls++;const start=prompt.indexOf('\n\n{');const payload=JSON.parse(prompt.slice(start+2));const suite=payload.existingSuite;const extra=JSON.parse(JSON.stringify(suite.cases[0]));extra.id='ai-extra';extra.name='AI suggested case';suite.cases.push(extra);return {success:true,answer:JSON.stringify(suite)};});
+ipcMain.handle('cancel-ai',()=>({success:true}));
 ipcMain.handle('show-save-dialog',()=>({canceled:false,filePath:path.join(temporary,'result.json'),writeToken:'fixture'}));
-ipcMain.handle('save-file',(_e,_file,text)=>{saved.push(JSON.parse(text));return{success:true};});
+ipcMain.handle('save-file',(_e,_file,text)=>{saved.push(text.startsWith('{')?JSON.parse(text):text);return{success:true};});
 ipcMain.handle('execute-stored',()=>{calls++;return{success:true,returnValues:[{name:'RETURN_VALUE',value:15}],hasUncommittedTx:true};});
 ipcMain.handle('execute-regression-check',()=>{checkCalls++;return{success:true,rows:[{n:17}],metaData:[{name:'n'}],executionTime:1,hasUncommittedTx:true};});
 ipcMain.handle('inspect-sql-privacy', (_event, statements, dialect) => statements.map(sql => require('../../electron/services/sqlPrivacy').inspectSqlPrivacy(sql, dialect)));
@@ -19,9 +22,9 @@ ipcMain.handle('end-sql-batch',()=>({success:true}));
 ipcMain.handle('add-sql-history',()=>[]);
 ipcMain.handle('execute-sql',()=>({success:true,rows:[{email:'demo@example.invalid'}],metaData:[{name:'email',dbTypeName:'VARCHAR'}],executionTime:1,hasUncommittedTx:false}));
 const errors=[],pause=ms=>new Promise(r=>setTimeout(r,ms));
-const js=code=>win.webContents.executeJavaScript(code,true);
+const js=async code=>{try{return await win.webContents.executeJavaScript(code,true);}catch(error){console.error('Quality expression failed:',code);console.error('Renderer errors:',errors);throw error;}};
 async function wait(code){for(let i=0;i<150;i++){if(await js(code))return;await pause(80);}throw Error('Quality UI timeout: '+code);}
-async function click(selector,text){await js(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(selector)})].find(e=>e.getBoundingClientRect().width>0&&e.textContent.trim()===${JSON.stringify(text)});if(!e)throw Error('Missing quality control: '+${JSON.stringify(text)});e.click();return true})()`);}
+async function click(selector,text){await js(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(selector)})].find(e=>e.getBoundingClientRect().width>0&&(e.textContent.trim()===${JSON.stringify(text)}||e.getAttribute('aria-label')===${JSON.stringify(text)}));if(!e)throw Error('Missing quality control: '+${JSON.stringify(text)});e.click();return true})()`);}
 async function file(index,value){await js(`(()=>{const e=[...document.querySelectorAll('[role=dialog] input[type=file]')][${index}],transfer=new DataTransfer();transfer.items.add(new File([${JSON.stringify(JSON.stringify(value))}],'result.json',{type:'application/json'}));e.files=transfer.files;e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);await pause(100);}
 async function select(label,value){await js(`(()=>{const label=[...document.querySelectorAll('[role=dialog] label')].find(e=>e.getBoundingClientRect().width>0&&e.textContent.trim()===${JSON.stringify(label)});label.closest('.MuiFormControl-root').querySelector('[role=combobox]').dispatchEvent(new MouseEvent('mousedown',{bubbles:true}));return true})()`);await wait("!!document.querySelector('[role=listbox]')");await js(`document.querySelector('[role=option][data-value="${value}"]').click();true`);}
 const timer=setTimeout(()=>{console.error('Quality UI timed out');app.exit(1);},120000);
@@ -45,6 +48,39 @@ app.whenReady().then(async()=>{
   // The comparison checkbox is hidden; choose the visible regression confirmation explicitly.
   await js("(()=>{const e=[...document.querySelectorAll('[role=dialog] input[type=checkbox]')].find(e=>e.getBoundingClientRect().width>0);if(!e.checked)e.click();return true})()");
   await click('[role=dialog] button',words.quality_run_suite);await wait(`document.querySelector('[role=dialog]').textContent.includes(${JSON.stringify(words.quality_passed)})`);assert.equal(calls,before+1);assert.ok(checkCalls>0);
+  // The same reviewed contract is used for offline chat and explicit in-app requests.
+  const beforeAiRuns=calls;
+  aiEnabled=false;
+  await click('[role=dialog] button',words.quality_ai_title);
+  await wait(`Array.from(document.querySelectorAll('label')).some(e=>e.textContent===${JSON.stringify(words.quality_ai_requirements)})`);
+  await js(`(()=>{const label=[...document.querySelectorAll('label')].find(e=>e.textContent===${JSON.stringify(words.quality_ai_requirements)});const input=document.getElementById(label.htmlFor);Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Add one case with the same independently verified behavior.');input.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
+  await click('[role=dialog] button',words.quality_ai_prepare);
+  await wait(`Array.from(document.querySelectorAll('label')).some(e=>e.textContent===${JSON.stringify(words.quality_ai_prompt)})`);
+  const saveCount=saved.length;await click('[role=dialog] button',words.quality_ai_export);await wait(`true`);
+  for(let i=0;i<100&&saved.length===saveCount;i++)await pause(20);
+  assert.equal(typeof saved.at(-1),'string');assert.ok(saved.at(-1).includes('monabase-regression'));assert.equal(calls,beforeAiRuns);assert.equal(aiCalls,0);
+  // Import the external chat JSON through the dedicated assistant and adopt only after review.
+  const proposed=JSON.parse(JSON.stringify(suite));const external=JSON.parse(JSON.stringify(proposed.cases[0]));external.id='external';external.name='External AI case';proposed.cases.push(external);
+  await file(4,proposed);
+  await wait(`document.body.textContent.includes(${JSON.stringify(words.quality_ai_accept_consent)})`);
+  await js(`(()=>{const label=[...document.querySelectorAll('label')].find(e=>e.textContent.includes(${JSON.stringify(words.quality_ai_accept_consent)}));label.querySelector('input').click();return true})()`);
+  await click('[role=dialog] button',words.quality_ai_apply);
+  await wait("document.querySelectorAll('[role=dialog]').length===1");
+  assert.equal(calls,beforeAiRuns);assert.equal(await js("JSON.parse(document.querySelector('[role=dialog] textarea').value).cases.length"),2);
+  // In-app generation must wait for explicit send consent and cannot execute the imported suite.
+  aiEnabled=true;await click('[role=dialog] button',words.quality_ai_title);
+  await wait(`Array.from(document.querySelectorAll('label')).some(e=>e.textContent===${JSON.stringify(words.quality_ai_requirements)})`);
+  await js(`(()=>{const label=[...document.querySelectorAll('label')].find(e=>e.textContent===${JSON.stringify(words.quality_ai_requirements)});const input=document.getElementById(label.htmlFor);Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(input,'Append one more reviewed case.');input.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
+  await click('[role=dialog] button',words.quality_ai_prepare);await wait(`Array.from(document.querySelectorAll('label')).some(e=>e.textContent===${JSON.stringify(words.quality_ai_prompt)})`);
+  assert.equal(aiCalls,0);assert.equal(await js(`Array.from(document.querySelectorAll('button')).find(e=>e.textContent===${JSON.stringify(words.quality_ai_send)}).disabled`),true);
+  await js(`(()=>{const label=[...document.querySelectorAll('label')].find(e=>e.textContent.includes(${JSON.stringify(words.quality_ai_send_consent)}));label.querySelector('input').click();return true})()`);
+  await click('[role=dialog] button',words.quality_ai_send);
+  await wait(`document.body.textContent.includes(${JSON.stringify(words.quality_ai_accept_consent)})`);assert.equal(aiCalls,1);assert.equal(calls,beforeAiRuns);
+  await js(`(()=>{const label=[...document.querySelectorAll('label')].find(e=>e.textContent.includes(${JSON.stringify(words.quality_ai_accept_consent)}));label.querySelector('input').click();return true})()`);
+  await click('[role=dialog] button',words.quality_ai_apply);await wait("document.querySelectorAll('[role=dialog]').length===1");
+  assert.equal(calls,beforeAiRuns);assert.equal(await js("JSON.parse(document.querySelector('[role=dialog] textarea').value).cases.length"),3);
+  // Restore the original suite for the existing captured-execution assertion.
+  await file(3,suite);aiCalls=0;
   await click('[role=dialog] button',words.quality_add_case);await wait("JSON.parse(document.querySelector('[role=dialog] textarea').value).cases.length===2");
   await click('[role=dialog] button',words.close);await wait("!document.querySelector('[role=dialog]')");
   assert.equal(await js("[...document.querySelectorAll('.MuiDialog-root button')].some(button=>button.getBoundingClientRect().width>0)"),false,'A closed validation dialog must not expose layout-visible controls.');

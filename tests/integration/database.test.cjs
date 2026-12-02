@@ -2462,7 +2462,7 @@ END;`;
       const h = await createTablespaceHarness((channel, ...args) => {
         assert.ok(['list-oracle-tablespaces', 'get-oracle-tablespace-detail'].includes(channel), 'Native tablespace tests never modify storage');
         return invoke(channel, ...args);
-      });
+      }, { timeoutMs: 30000 });
       try {
         await h.waitFor(s => !s.isLoading && (s.ready || s.error));
         assert.equal(h.state.ready, true, h.state.error + ' ' + h.state.errorCode);

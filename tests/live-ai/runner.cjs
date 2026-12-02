@@ -55,7 +55,7 @@ function getCases(suite='legacy') {
 
 function authorize(args, env = process.env) {
   if (env.CI && env.CI !== 'false') throw new Error('Paid AI tests are forbidden in CI.');
-  if (!args.includes('--allow-paid') || args.some(arg => arg !== '--allow-paid' && !/^--from=[0-7]$/.test(arg) && !/^--model=(gpt-4o-mini|gpt-4\.1-mini|gpt-6-luna)$/.test(arg) && !/^--suite=(legacy|mysql|mixed)$/.test(arg)) || ['--from=','--model=','--suite='].some(prefix=>args.filter(arg=>arg.startsWith(prefix)).length>1)) throw new Error('Explicit --allow-paid is required. Run only after a fresh user request and temporary key.');
+  if (!args.includes('--allow-paid') || args.some(arg => arg !== '--allow-paid' && !/^--from=[0-7]$/.test(arg) && !/^--model=(gpt-4o-mini|gpt-4\.1-mini|gpt-6-luna)$/.test(arg) && !/^--suite=(legacy|mysql|mixed|regression)$/.test(arg)) || ['--from=','--model=','--suite='].some(prefix=>args.filter(arg=>arg.startsWith(prefix)).length>1)) throw new Error('Explicit --allow-paid is required. Run only after a fresh user request and temporary key.');
 }
 
 // Read a one-time key from stdin, never from arguments, files or personal settings.
@@ -76,9 +76,9 @@ async function readKey(input = process.stdin) {
   return key;
 }
 
-async function runLiveAi({ apiKey, fetchImpl = globalThis.fetch, log = console.log, from = 0, model='gpt-4o-mini', suite='legacy', onObservation=()=>{} }) {
+async function runLiveAi({ apiKey, fetchImpl = globalThis.fetch, log = console.log, from = 0, model='gpt-4o-mini', suite='legacy', scenarios, onObservation=()=>{} }) {
   assert.ok(models.includes(model),'Unsupported paid test model.');
-  const available=getCases(suite);assert.ok(Number.isInteger(from) && from >= 0 && from < available.length);
+  const available=scenarios||getCases(suite);assert.ok(Number.isInteger(from) && from >= 0 && from < available.length);
   const selected = available.slice(from);const completionLimit=model==='gpt-6-luna'?4096:MAX_COMPLETION_TOKENS;
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'monabase-live-ai-'));
   let calls = 0, allowedCalls = 0, inputTokens = 0, outputTokens = 0;
@@ -111,7 +111,7 @@ async function runLiveAi({ apiKey, fetchImpl = globalThis.fetch, log = console.l
       assert.equal(result.historyError, undefined);
       assert.ok(result.answer && !result.answer.includes(apiKey), 'Response must contain an answer without credentials.');
       const observation={scenario:scenario.name,requestIndex:from+index,requests:calls,status:'received-not-validated',answer:result.answer,usage:result.usage};onObservation(observation);
-      try { scenario.validate(result.answer); }
+      try { await scenario.validate(result.answer); }
       catch (error) {
         let shape = 'non-JSON response';
         try { const value = JSON.parse(result.answer); shape = JSON.stringify({ keys: Object.keys(value), status: value.status, settingsKeys: value.settings && Object.keys(value.settings) }); } catch {}
@@ -139,6 +139,7 @@ async function main() {
   authorize(process.argv.slice(2));
   const from = Number(process.argv.find(arg => arg.startsWith('--from='))?.slice(7) || 0);
   const model=process.argv.find(arg=>arg.startsWith('--model='))?.slice(8)||'gpt-4o-mini',suite=process.argv.find(arg=>arg.startsWith('--suite='))?.slice(8)||'legacy';
+  if(suite==='regression')return require('./regression-effect.cjs').main({from,model});
   console.log(`Paid AI tests: ${getCases(suite).length-from} serial requests at most, ${model}, ${model==='gpt-6-luna'?4096:MAX_COMPLETION_TOKENS} output tokens per request. Supply a temporary key on stdin.`);
   let apiKey = await readKey();
   const report={model,suite,startedAt:new Date().toISOString(),observations:[]};const reportDir=path.resolve('local/ai-test-reports');fs.mkdirSync(reportDir,{recursive:true});const reportFile=path.join(reportDir,`smoke-${suite}-${Date.now()}.json`);
@@ -147,5 +148,5 @@ async function main() {
   catch (error) { report.error=safeAiError(error.message,apiKey);save();throw new Error(report.error); }
   finally { apiKey = '';console.log('Paid AI report: '+path.relative(process.cwd(),reportFile)); }
 }
-if (require.main === module) main().catch(error => { console.error(safeAiError(error.message)); process.exitCode = 1; });
 module.exports = { authorize, readKey, runLiveAi, cases, ENDPOINT, MAX_COMPLETION_TOKENS, getCases };
+if (require.main === module) main().catch(error => { console.error(safeAiError(error.message)); process.exitCode = 1; });

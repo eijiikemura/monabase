@@ -7,7 +7,7 @@ with Astro and Starlight. This is an independent npm project: installing it does
 change the desktop app's dependency tree.
 
 - [English website](https://eijiikemura.github.io/monabase/) · [Japanese website](https://eijiikemura.github.io/monabase/ja/)
-- [Desktop project README](../README.md) · [日本語の製品README](../README.ja.md)
+- [Desktop project README](../README.en.md) · [日本語の製品README](../README.md)
 
 ## Local development
 
@@ -40,12 +40,14 @@ production build at `http://localhost:4321/monabase/` by default.
 
 ## Product positioning
 
-The landing page highlights five integrated AI workflows (stored/trigger coding,
-trace debugging, SQL creation, SQL tuning and data generation), provider choice,
+The landing page highlights six integrated AI workflows (stored/trigger coding,
+trace debugging, SQL creation, SQL tuning, data generation and regression case creation), provider choice,
 Git versioning for both stored source and custom ER diagrams, and controls for
 production work. AI receives selected context, not a database connection or
 SQL-execution tool. The main window provides explicit transaction Commit/Rollback;
 read-only connections are a complementary safeguard.
+
+The regression guide covers AI-assisted cases from reviewed executions and business rules, including `regression-ai-request.txt` export and external-chat JSON import when no AI provider is configured. Request review, proposal adoption and explicit test execution remain separate steps.
 
 Do not imply that a release is available just because Releases is linked. The
 configured packages are Windows x64 installer/portable and Apple Silicon Mac DMG;

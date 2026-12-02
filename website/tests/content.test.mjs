@@ -104,7 +104,7 @@ test('All manual screenshots use explicit asset imports so new files are availab
 
 
 test('MySQL badges follow actual capabilities and include bilingual operating differences',()=>{
-  const supported=['data-masking','result-comparison','stored-regression','getting-started','database-support','connection','transaction-control','workspace','styles','settings','sql','query-builder','tables','views','indexes','check-constraints','stored-programs','triggers','git','ai','trace','er-diagrams','data-generator','cross-tab','admin-sessions','admin-locks','admin-privileges','admin-users','admin-tablespaces','admin-schemas'];
+  const supported=['data-masking','result-comparison','stored-regression','getting-started','database-support','connection','transaction-control','workspace','styles','settings','sql','query-builder','tables','views','indexes', 'check-constraints','stored-programs','triggers','git','ai','trace','er-diagrams','data-generator','cross-tab','admin-sessions','admin-locks','admin-privileges','admin-users','admin-tablespaces','admin-schemas'];
   for(const locale of ['en','ja']){
     const pages=siteContent(translator(locale)).pages;
     assert.deepEqual(pages.filter(p=>p.databases.includes('mysql')).map(p=>p.slug).sort(),[...supported].sort());

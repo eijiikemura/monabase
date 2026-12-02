@@ -75,6 +75,8 @@ export function siteContent(t: Translate) {
       ai_boundary_title: t("site_ai_boundary_title"),
       ai_data_body: t("site_ai_data_body"),
       ai_data_title: t("site_ai_data_title"),
+      ai_regression_title: t("site_ai_regression_title"),
+      ai_regression_body: t("site_ai_regression_body"),
       ai_tuning_body: t("site_ai_tuning_body"),
       ai_tuning_title: t("site_ai_tuning_title"),
       ai_sql_body: t("site_ai_sql_body"),
@@ -2038,6 +2040,7 @@ export function siteContent(t: Translate) {
           { title: t("site_ai_sql_title"), body: t("site_ai_sql_body") },
           { title: t("site_ai_tuning_title"), body: t("site_ai_tuning_body") },
           { title: t("site_ai_data_title"), body: t("site_ai_data_body") },
+          { title: t("site_ai_regression_title"), body: t("ai_regression_workflow_body") },
           { title: t("site_ai_boundary_title"), body: t("site_ai_boundary_body") },
           { title: t("site_ai_provider_title"), body: t("site_ai_provider_body") },
         ],
@@ -2118,6 +2121,7 @@ export function siteContent(t: Translate) {
               [t("ai_detail_workflows_3_1"), t("ai_detail_workflows_3_2"), t("ai_detail_workflows_3_3")],
               [t("ai_detail_workflows_4_1"), t("ai_detail_workflows_4_2"), t("ai_detail_workflows_4_3")],
               [t("ai_detail_workflows_5_1"), t("ai_detail_workflows_5_2"), t("ai_detail_workflows_5_3")],
+              [t("ai_detail_workflows_6_1"), t("ai_detail_workflows_6_2"), t("ai_detail_workflows_6_3")],
             ],
           },
           {
@@ -3439,10 +3443,13 @@ export function siteContent(t: Translate) {
       },
       {
         slug: "stored-regression", image: "stored-regression", group: "workflow", databases: ["oracle", "postgresql", "mysql"],
-        title: t("stored_regression_title"), summary: t("stored_regression_summary"), intro: t("stored_regression_intro"),
+        title: t("stored_regression_title"), summary: t("stored_regression_summary"), intro: t("stored_regression_intro") + "\n\n" + t("ai_guide_link"),
         steps: [t("stored_regression_step_1"), t("stored_regression_step_2"), t("stored_regression_step_3"), t("stored_regression_step_4")], note: t("stored_regression_note"),
         sections: [{ title: t("stored_regression_section_1_title"), body: t("stored_regression_section_1_body") },
-          { title: t("stored_regression_section_2_title"), body: t("stored_regression_section_2_body") }],
+          { title: t("stored_regression_section_2_title"), body: t("stored_regression_section_2_body") },
+          { title: t("stored_regression_ai_direct_title"), body: t("stored_regression_ai_direct_body") },
+          { title: t("stored_regression_ai_offline_title"), body: t("stored_regression_ai_offline_body") },
+          { title: t("stored_regression_ai_review_title"), body: t("stored_regression_ai_review_body") }],
         tables: [{ title: t("stored_regression_controls_title"), description: t("stored_regression_controls_body"), headers: [t("validation_column_action"), t("validation_column_usage"), t("validation_column_effect")], rows: [
           [t("stored_regression_control_1_1"), t("stored_regression_control_1_2"), t("stored_regression_control_1_3")],
           [t("stored_regression_control_2_1"), t("stored_regression_control_2_2"), t("stored_regression_control_2_3")],
@@ -3451,7 +3458,16 @@ export function siteContent(t: Translate) {
           [t("stored_regression_control_5_1"), t("stored_regression_control_5_2"), t("stored_regression_control_5_3")],
           [t("stored_regression_control_6_1"), t("stored_regression_control_6_2"), t("stored_regression_control_6_3")],
           [t("stored_regression_control_7_1"), t("stored_regression_control_7_2"), t("stored_regression_control_7_3")]
-        ] }],
+        ] }, {
+          title: t("stored_regression_ai_controls_title"), description: t("stored_regression_ai_controls_body"),
+          headers: [t("validation_column_action"), t("validation_column_usage"), t("validation_column_effect")], rows: [
+            [t("stored_regression_ai_control_1_1"), t("stored_regression_ai_control_1_2"), t("stored_regression_ai_control_1_3")],
+            [t("stored_regression_ai_control_2_1"), t("stored_regression_ai_control_2_2"), t("stored_regression_ai_control_2_3")],
+            [t("stored_regression_ai_control_3_1"), t("stored_regression_ai_control_3_2"), t("stored_regression_ai_control_3_3")],
+            [t("stored_regression_ai_control_4_1"), t("stored_regression_ai_control_4_2"), t("stored_regression_ai_control_4_3")],
+            [t("stored_regression_ai_control_5_1"), t("stored_regression_ai_control_5_2"), t("stored_regression_ai_control_5_3")]
+          ]
+        }],
       },
 
     ] satisfies ManualPage[],

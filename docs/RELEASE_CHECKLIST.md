@@ -529,3 +529,7 @@ not have GitHub Artifact Attestations. Review all three downloads, then
 publish the release. Download the published DMG and verify its hash and
 signatures again; test installation and first launch through normal OS controls.
 Do not replace artifacts or move tags of an already published release.
+
+## Release-note language
+
+GitHub Release descriptions, summaries of changes, known issues and download guidance are written in Japanese. The Prepare release workflow creates a Japanese draft template; replace or expand it with the actual changes and validation for that version before publication. Commit messages remain English. This policy applies to newly prepared releases and does not rewrite existing published releases. Source/website updates alone do not create a version tag or distribute a new app build.
