@@ -245,7 +245,7 @@ export function siteContent(t: Translate) {
           rows: [
             ["Oracle Database", "23.26.3.0.0 (Oracle Database Free)", t("database_support_oracle")],
             ["PostgreSQL", "16.15", t("database_support_postgresql")],
-            ["MySQL", "8.4.13", t("database_support_mysql")],
+            ["MySQL", "8.4.13 / 9.7.4", t("database_support_mysql")],
           ],
         }],
         note: t("database_support_note"),

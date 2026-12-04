@@ -1,12 +1,13 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test');const assert=require('node:assert/strict');const {randomBytes}=require('node:crypto');
 const Client=require('../../electron/mysql/mysqlClient');
 test('Disposable MySQL triggers: compound execution, native order, safe replacement/recovery and transaction state',{timeout:60000},async t=>{
   assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');const c=new Client(),base='MBT_'+randomBytes(6).toString('hex'),table=base+'_table',names=['a','b','c'].map(n=>base+'_'+n);const q=n=>'`'+n+'`';
   const form=(name,body)=>({schema:'mb_test',table,name,timing:'BEFORE',event:'INSERT',body});
   try{
-    await c.connect({dbType:'mysql',host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'});
+    await c.connect({dbType:'mysql',host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'});
     await c.execute(`CREATE TABLE ${q(table)} (id INT PRIMARY KEY,label VARCHAR(100)) ENGINE=InnoDB`);
     await t.test('Create row triggers, including compound IF/CASE/loop bodies, and preserve rollback',async()=>{
       for(let i=0;i<names.length;i++){const result=await c.mutateTrigger({...form(names[i],i===1?"BEGIN DECLARE i INT DEFAULT 0; WHILE i<2 DO SET i=i+1; END WHILE; IF NEW.id>0 THEN SET NEW.label=CONCAT(NEW.label,CASE i WHEN 2 THEN 'B' ELSE '?' END); END IF; END":`SET NEW.label=CONCAT(NEW.label,'${'ABC'[i]}')`),operation:'create'});assert.equal(result.success,true,result.error);assert.equal(result.trigger.order,i+1);}

@@ -96,7 +96,7 @@ export function useAiTraceDebug(options: TraceDebugOptions) {
         referencePrompt: [
           t("this_is_a_request", { requestType: t(requestType) }),
           t("target_database", {
-            dbType: context.dbType === 'mysql' ? 'MySQL 8.4' : context.dbType === 'oracle' ? 'Oracle' : 'PostgreSQL'
+            dbType: context.dbType === 'mysql' ? 'MySQL' : context.dbType === 'oracle' ? 'Oracle' : 'PostgreSQL'
           }),
           t("target_3", {
             schema: context.schema, objectName: context.objectName

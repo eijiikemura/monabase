@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort, mysqlTestVersion } = require('../helpers/mysqlTestConfig.cjs');
 
 const { app, BrowserWindow, ipcMain } = require('electron');
 const assert = require('node:assert/strict');
@@ -23,7 +24,7 @@ let builderExport = '', crossTabExport = '';
 ipcMain.handle('copy-to-clipboard', (_event, value) => { clipboardText = value; return true; });
 const conversations = new Map();
 app.disableHardwareAcceleration(); app.setPath('userData', path.join(temporary, 'profile'));
-const config = { dbType: 'mysql', name: 'MySQL UI fixture', host: real ? '127.0.0.1 ' : '127.0.0.1', port: '13306', database: 'mb_test', user: 'test', password: 'test', readonly: false };
+const config = { dbType: 'mysql', name: 'MySQL UI fixture', host: real ? '127.0.0.1 ' : '127.0.0.1', port: String(mysqlTestPort), database: 'mb_test', user: 'test', password: 'test', readonly: false };
 const settings = { language: 'en', theme: ['simple', 'mona', 'dark'].includes(process.env.MONABASE_MYSQL_UI_THEME) ? process.env.MONABASE_MYSQL_UI_THEME : 'simple', maxTabs: 20, sqlHistoryEnabled: true, sqlHistoryLimit: 100, outputDateFormat: 'YYYY/MM/DD HH:mm:ss', inputDateFormat: 'YYYY/MM/DD', timezone: '+09:00', numberFormat: 'comma', queryTimeout: 0 };
 for (const [channel, result] of Object.entries({ 'get-connections': [config], 'load-settings': settings, 'save-connection': { success: true }, 'get-app-version': '1.0.2', 'git-status-check': { success: true, isRepo: false, repoPath: '/fixture/git', remoteUrl: null }, 'get-ai-settings': { success: true, isAiEnabled: features, endpointUrl: 'https://fixture.invalid/v1', modelName: 'fixture', apiKey: '' }, 'report-focus-state': {} })) { if (!(features && channel === 'git-status-check')) ipcMain.handle(channel, () => result); }
 const history = [];
@@ -43,7 +44,7 @@ else {
   ipcMain.handle('begin-sql-batch', () => ({ success: true }));
   ipcMain.handle('end-sql-batch', () => ({ success: true }));
   trackedIpc.handle('explain-sql', () => ({ success: true, rows: [{ PLAN_TABLE_OUTPUT: JSON.stringify({ query_block: { select_id: 1, message: 'No tables used' } }) }], metaData: [{ name: 'PLAN_TABLE_OUTPUT' }], executionTime: 1, transactionStatus: tx, hasUncommittedTx: pending }));
-  for (const [channel, result] of Object.entries({ 'get-schemas': { success: true, schemas: ['mb_test','other_db'] }, 'get-db-info': { success: true, info: 'MySQL 8.4 UI fixture' } })) ipcMain.handle(channel, () => result);
+  for (const [channel, result] of Object.entries({ 'get-schemas': { success: true, schemas: ['mb_test','other_db'] }, 'get-db-info': { success: true, info: `MySQL ${mysqlTestVersion} UI fixture` } })) ipcMain.handle(channel, () => result);
   const self={user:'test',host:'localhost',id:JSON.stringify(['test','localhost']),plugin:null,locked:null,expired:null,protected:true,self:true,referencedRole:false,limits:{queries:0,updates:0,connections:0,concurrent:0}};
   const sessionRow={id:'1:1',connectionId:'1',threadId:null,fingerprint:'f',execution:null,user:'test',host:'localhost',database:'mb_test',command:'Sleep',seconds:'0',state:null,protected:true,canKill:false,canCancel:false,sqlText:null};
   const database={id:'mb_test',name:'mb_test',charset:'utf8mb4',collation:'utf8mb4_0900_ai_ci'};
@@ -155,7 +156,7 @@ app.whenReady().then(async () => {
       await js(`(()=>{ const allowed=${JSON.stringify([words.confirm_close_ai_and_save, words.confirm_close_ai_and_reset])};window.confirm=message=>allowed.includes(message);return true;})()`);
     }
     await wait("Array.from(document.querySelectorAll('button')).some(b=>b.textContent.trim()==='Connect')");
-    await wait(`[...document.querySelectorAll('input')].some(e=>e.value===${JSON.stringify(config.name)})&&[...document.querySelectorAll('[role=combobox]')].some(e=>e.textContent.includes('MySQL 8.4'))`);
+    await wait(`[...document.querySelectorAll('input')].some(e=>e.value===${JSON.stringify(config.name)})&&[...document.querySelectorAll('[role=combobox]')].some(e=>e.textContent.includes('MySQL'))`);
     {const words=require('../../src/locales/en.json');
     await js(`(()=>{const tab=[...document.querySelectorAll('[role=tab]')].find(e=>e.textContent===${JSON.stringify(words.ssh_tunnel)});if(!tab||tab.getAttribute('aria-disabled')==='true')throw new Error('SSH tab unavailable');tab.click();return true})()`);
     await wait(`[...document.querySelectorAll('label')].some(e=>e.textContent.includes(${JSON.stringify(words.use_ssh_tunnel_port_forwarding)}))`);
@@ -300,7 +301,7 @@ app.whenReady().then(async () => {
     assert.equal(aiCalls.length, 0);
     await js("document.querySelector('[data-testid=sql-result-toolbar] button[aria-label=\"Ask AI for SQL Tuning\"]').click();true");
     if (features) {
-      await wait("!!document.querySelector('textarea[placeholder^=\"Enter an AI request\"]') && document.querySelector('textarea[placeholder^=\"Enter an AI request\"]').value.includes('MySQL 8.4')");
+      await wait("!!document.querySelector('textarea[placeholder^=\"Enter an AI request\"]') && document.querySelector('textarea[placeholder^=\"Enter an AI request\"]').value.includes('MySQL')");
       await click('Preview request'); await wait("!!document.querySelector('[role=dialog] textarea')");
       assert.ok(await js("document.querySelector('[role=dialog] textarea').value.includes('[Estimated execution plan]')"));
       assert.ok(await js("document.querySelector('[role=dialog] textarea').value.includes('CREATE TABLE')"));
@@ -313,7 +314,7 @@ app.whenReady().then(async () => {
       await wait("!document.querySelector('textarea[placeholder^=\"Enter an AI request\"]')");
     } else {
       for (let index = 0; !tuningExport && index < 200; index++) await pause(20);
-      assert.match(tuningExport, /MySQL 8.4/); assert.match(tuningExport, /Estimated execution plan/);
+      assert.match(tuningExport, /Database: MySQL\n/); assert.match(tuningExport, /Estimated execution plan/);
       assert.ok(tuningExport.includes(real ? table : 'SELECT 7'));
     }
     await js("[...document.querySelectorAll('label')].find(e=>e.textContent.trim()==='Parse').click();true");
@@ -346,7 +347,7 @@ app.whenReady().then(async () => {
       await wait("[...document.querySelectorAll('button')].some(e=>e.textContent==='Preview request'&&!e.disabled)");
       console.log('MySQL UI: opening SQL send preview.');
       await click('Preview request'); await wait("!!document.querySelector('[role=dialog] textarea')");
-      assert.ok(await js("[...document.querySelectorAll('[role=dialog] textarea')].some(e=>e.value.includes('mysql')&&e.value.includes('MySQL 8.4'))"));
+      assert.ok(await js("[...document.querySelectorAll('[role=dialog] textarea')].some(e=>e.value.includes('mysql')&&e.value.includes('MySQL'))"));
       assert.equal(aiCalls.length, 0);
       console.log('MySQL UI: SQL send preview passed.');
       await js("[...document.querySelectorAll('[role=dialog] button')].find(e=>e.textContent==='Send').click();true");
@@ -637,7 +638,7 @@ app.whenReady().then(async () => {
       await js("[...document.querySelectorAll('[role=dialog] button')].find(e=>e.textContent==='Close').click();window.__generatorAlerts=[];window.alert=message=>window.__generatorAlerts.push(message);true");
       const beforeGeneratorAi = aiCalls.length;
       await js(`[...document.querySelectorAll('[data-testid=mysql-data-generator] button')].find(e=>e.getAttribute('aria-label')===${JSON.stringify(words.ask_ai)}).click();true`);
-      await wait("!!document.querySelector('textarea[placeholder^=\"Enter an AI request\"]') && document.querySelector('textarea[placeholder^=\"Enter an AI request\"]').value.includes('MySQL 8.4. InnoDB.')");
+      await wait("!!document.querySelector('textarea[placeholder^=\"Enter an AI request\"]') && document.querySelector('textarea[placeholder^=\"Enter an AI request\"]').value.includes('MySQL. InnoDB.')");
       await click('Preview request'); await wait("!!document.querySelector('[role=dialog] textarea')");
       assert.equal(aiCalls.length, beforeGeneratorAi);
       assert.ok(await js("document.querySelector('[role=dialog] textarea').value.includes('CREATE TABLE')"));
@@ -687,7 +688,7 @@ app.whenReady().then(async () => {
       await wait("[...document.querySelectorAll('button')].some(e=>e.textContent==='Preview request'&&!e.disabled)");
       const beforeAi = aiCalls.length, beforeSql = completed;
       await click('Preview request'); await wait("!!document.querySelector('[role=dialog] textarea')");
-      assert.ok(await js("document.querySelector('[role=dialog] textarea').value.includes('MySQL 8.4')")); assert.equal(aiCalls.length,beforeAi);
+      assert.ok(await js("document.querySelector('[role=dialog] textarea').value.includes('MySQL')")); assert.equal(aiCalls.length,beforeAi);
       await js("[...document.querySelectorAll('[role=dialog] button')].find(e=>e.textContent==='Send').click();true");
       await wait("document.querySelector('[role=dialog]')?.textContent.includes('Review query builder proposal')");
       assert.ok(await js("document.querySelector('[role=dialog]').textContent.includes('SUM(t2.`amount`)')")); assert.equal(completed,beforeSql);

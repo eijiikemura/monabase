@@ -1,13 +1,14 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort, mysqlTestVersion } = require('../helpers/mysqlTestConfig.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
 const path = require('node:path');
 const MysqlClient = require('../../electron/mysql/mysqlClient');
-const config = { dbType: 'mysql', host: '127.0.0.1', port: '13306', database: 'mb_test', user: 'test', password: 'test' };
+const config = { dbType: 'mysql', host: '127.0.0.1', port: String(mysqlTestPort), database: 'mb_test', user: 'test', password: 'test' };
 
-test('Disposable MySQL 8.4: SQL, transaction safety, cancellation, precision and read-only isolation', async t => {
+test(`Disposable MySQL ${mysqlTestVersion}: SQL, transaction safety, cancellation, precision and read-only isolation`, async t => {
   if (process.env.MONABASE_MYSQL_DISPOSABLE !== '1') throw new Error('Start tests/fixtures/mysql/compose.yml and set MONABASE_MYSQL_DISPOSABLE=1. These tests write only to its disposable mb_test database.');
   const client = new MysqlClient(), observer = new MysqlClient();
   const table = 'MBT_' + randomBytes(6).toString('hex');
@@ -15,6 +16,18 @@ test('Disposable MySQL 8.4: SQL, transaction safety, cancellation, precision and
   let created = false;
   try {
     await client.connect(config); await observer.connect(config);
+    assert.ok(client.getDbVersion().startsWith(`MySQL ${mysqlTestVersion}.`), 'The requested disposable server version must match the actual server.');
+    await t.test('Server version is detected automatically and plan compatibility is local to the main session', async () => {
+      assert.ok(client.aiEnvironment.version.startsWith(mysqlTestVersion + '.'));
+      assert.equal(client.main._handshakePacket.authPluginName, 'caching_sha2_password');
+      if (mysqlTestVersion === '9.7') {
+        const [[row]] = await client.main.promise().query('SELECT @@global.explain_json_format_version AS server_format, @@session.explain_json_format_version AS app_format');
+        assert.equal(String(row[0]), '2'); assert.equal(String(row[1]), '1');
+        const [[background]] = await client.background.promise().query('SELECT @@session.explain_json_format_version');
+        assert.equal(String(background[0]), '2', 'Background/default server format is unchanged.');
+      }
+      assert.ok(JSON.parse((await client.explain('SELECT 1')).rows[0].PLAN_TABLE_OUTPUT).query_block);
+    });
     await q(`CREATE TABLE ${table}(id BIGINT PRIMARY KEY, amount DECIMAL(40,20), label VARCHAR(100)) ENGINE=InnoDB`); created = true;
     assert.deepEqual(client.getTransactionDetails(), { transactionStatus: 'idle', autocommit: false, hasUncommittedTx: false });
     await t.test('Copied host whitespace is removed before connecting without changing credentials', async () => {

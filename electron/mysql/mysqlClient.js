@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const { observeTransactionState } = require('./transactionState');
 const { inspectSql, assertReadOnly } = require('./sqlText');
+const { requireSupportedMysqlVersion } = require('./serverCompatibility');
 const quote = name => '`' + name.replaceAll('`', '``') + '`';
 const MAX_ROWS = 10000, MAX_BYTES = 16 * 1024 * 1024;
 
@@ -60,12 +61,15 @@ class MysqlClient {
       }
       [this.main, this.background, this.control] = this.connections;
       const [[version]] = await this.background.promise().query('SELECT VERSION(), @@SESSION.sql_mode, @@default_storage_engine');
-      if (!/^8\.4\./.test(version[0]) || /mariadb/i.test(version[0])) throw new Error('This workspace supports MySQL 8.4 only.');
+      const serverVersion = requireSupportedMysqlVersion(version[0]);
       if (/\b(NO_BACKSLASH_ESCAPES|ANSI_QUOTES)\b/.test(version[1])) throw new Error('MySQL ANSI_QUOTES and NO_BACKSLASH_ESCAPES modes are not yet supported.');
       if (version[2].toLowerCase() !== 'innodb') throw new Error('MySQL default storage engine must be InnoDB.');
       this.version = `MySQL ${version[0]}`;
       const [[session]] = await this.main.promise().query('SELECT VERSION(), @@session.time_zone, @@session.sql_mode, @@character_set_connection, @@collation_connection, @@lower_case_table_names');
       this.aiEnvironment = { version: String(session[0]), timezone: String(session[1]), sqlMode: String(session[2]), characterSet: String(session[3]), collation: String(session[4]), lowerCaseTableNames: String(session[5]) };
+      // MySQL 9.5+ defaults to JSON plan v2; keep the existing plan viewer on v1.
+      // This is session-local setup before user SQL, never a transaction/status probe.
+      if (serverVersion.major === 9) await this.main.promise().query('SET SESSION explain_json_format_version = 1');
       await this.main.promise().query("SET SESSION session_track_transaction_info = 'STATE'");
       await this.main.promise().query('SET SESSION autocommit = 0');
       if (this.readonly) await this.main.promise().query('SET SESSION TRANSACTION READ ONLY');

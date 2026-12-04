@@ -1,8 +1,9 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test');const assert=require('node:assert/strict');const {randomBytes}=require('node:crypto');
 const Client=require('../../electron/mysql/mysqlClient');
-const config={host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'};
+const config={host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'};
 test('Disposable MySQL functions: typed scalar returns, native pending data, replacement and explicit recovery',{timeout:60000},async t=>{
   assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');const c=new Client(),base='MBT_'+randomBytes(6).toString('hex'),name=base+'_fn',table=base+'_data',schema='mb_test',q=n=>'`'+n.replaceAll('`','``')+'`';
   const source=(body='RETURN p+1',type='DECIMAL(30,8)',parameter='p DECIMAL(30,8)')=>`CREATE FUNCTION ${q(schema)}.${q(name)}(${parameter}) RETURNS ${type} DETERMINISTIC SQL SECURITY INVOKER ${body}`;

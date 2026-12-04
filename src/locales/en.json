@@ -1766,7 +1766,7 @@
   "mysql_index_statistics_help": "Cardinality is an estimate per key prefix, not an exact count. A/D means ascending/descending. Refresh rereads metadata without committing pending changes; statistics collection is available from the table window.",
   "mysql_index_toggle_visibility": "Toggle index visibility…",
   "mysql_index_unique_drop": "Dropping this UNIQUE index removes its uniqueness guarantee. Check application and constraint dependencies.",
-  "mysql_initial_scope": "MySQL 8.4 / InnoDB: direct or verified SSH connections, transactions, SQL, object management, stored execution, Git, AI, ER diagrams and data generation. Scalar function/procedure trace analysis is available.",
+  "mysql_initial_scope": "MySQL 8.4 / 9.x / InnoDB: direct or verified SSH connections, transactions, SQL, object management, stored execution, Git, AI, ER diagrams and data generation. Scalar function/procedure trace analysis is available.",
   "mysql_lock_action_help": "The lock, transaction and wait relationships are checked again before controlling the session. This is not an atomic server-side lock.",
   "mysql_lock_changed": "The lock, transaction or wait relationship changed. Refresh and select again.",
   "mysql_lock_identity": "The lock or its connection could not be identified.",

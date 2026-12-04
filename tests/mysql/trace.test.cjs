@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{randomBytes,createHash}=require('node:crypto');
 const Client=require('../../electron/mysql/mysqlClient'),{getProcedure}=require('../../electron/mysql/procedureService'),{executeMysqlTrace}=require('../../electron/mysql/traceService'),{createTraceDatabase}=require('../../electron/services/traceStore'),{createTraceIdentity}=require('../../electron/services/traceFiles'),{loopSource}=require('../helpers/mysqlTrace.cjs');
 test('MySQL native trace records real function/procedure loop values, exact source lines, NULL, limits and safe refusal',{timeout:30000},async t=>{
@@ -7,7 +8,7 @@ test('MySQL native trace records real function/procedure loop values, exact sour
  const native=sql=>c.main.promise().query(sql);
  const make=async(name,kind,source)=>{await native(source);created.push([kind,name]);return getProcedure(c,{schema:'mb_test',name},kind);};
  const run=(info,args={p_count:'5'})=>executeMysqlTrace(c,{schema:info.schema,objectName:info.name,objectType:info.kind,sourceText:info.source,mysqlFingerprint:info.fingerprint,args},{Database});
- try{await c.connect({host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'});
+ try{await c.connect({host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'});
  for(const kind of ['FUNCTION','PROCEDURE'])await t.test(kind+' real loop evidence and saved replay',async()=>{
   const name=base+(kind==='FUNCTION'?'_f':'_p'),info=await make(name,kind,loopSource('mb_test',name,kind));const result=await run(info);assert.equal(result.info.execution_status,'complete');assert.equal(Number(result.returnValues[0].value),90);
   const badLine=info.source.split('\n').findIndex(line=>line.includes('v_total - v_amount'))+1;assert.ok(badLine>0);

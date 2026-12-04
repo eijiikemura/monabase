@@ -1,15 +1,19 @@
-# MySQL 8.4 workspace
+# MySQL 8.4 / 9.x workspace
 
-MySQL support covers **direct/verified SSH connections, InnoDB transaction control, SQL editing, table data/structure management, source definitions, Git version control and AI assistance**. Existing Oracle and PostgreSQL workspaces are unchanged. MariaDB is outside this scope.
+MySQL 8.4 and 9.x support covers **direct/verified SSH connections, InnoDB transaction control, SQL editing, table data/structure management, source definitions, Git version control and AI assistance**. Existing Oracle and PostgreSQL workspaces are unchanged. MariaDB is outside this scope.
 
 ## Connect
 
-Select **MySQL 8.4** on the login screen. Enter the host, port (default `3306`), database, username and password. Surrounding whitespace in the host is removed at connection time; usernames, database names and passwords remain exact. Saved passwords use the existing credential vault, scoped to the MySQL endpoint and its TLS settings.
+Select **MySQL** on the login screen. Enter the host, port (default `3306`), database, username and password. Surrounding whitespace in the host is removed at connection time; usernames, database names and passwords remain exact. Saved passwords use the existing credential vault, scoped to the MySQL endpoint and its TLS settings.
 
 - **TLS with certificate verification** requires a DNS hostname matching the certificate, a trusted certificate chain and a TLS-enabled server. Supply a PEM CA file for a private CA. IP-address connections with verified TLS are currently rejected. Verification never falls back to plaintext.
 - **TLS disabled** sends database traffic without TLS. Use a trusted local environment or configure verified TLS for remote connections.
 - The **read-only** option combines a server-side read-only transaction setting with an application SQL policy. It rejects DML, DDL, locking reads and session overrides.
 - SSH tunnels support password or private-key authentication with the existing trusted-host-key confirmation. OS authentication and SYSDBA are not supported.
+
+The server version is detected during connection. No version dropdown or profile migration is needed. MySQL 8.4 and 9.x are accepted; MariaDB and other major versions are rejected. Verified versions are MySQL 8.4.13 and 9.7.4 (official Docker image with release identity 9.7.4.1), using mysql2 from the existing lockfile. Other 9.x releases are not individually verified.
+
+MySQL 9 removes server-side mysql_native_password. Use a supported account authentication method such as caching_sha2_password, which the current driver negotiates automatically. MonaBase does not change accounts or weaken TLS verification.
 
 ## SQL and transactions
 
@@ -20,7 +24,7 @@ The main connection uses `autocommit=0`. SQL tabs share that connection and its 
 | Execute / Ctrl+Enter / Cmd+Enter | Run the selection, or the complete editor text, as sequential single-statement requests. F5 is also supported. Semicolons inside quoted strings, backtick identifiers and comments are preserved. Execution stops at the first error or cancellation; earlier pending work remains pending. A multi-row VALUES list is one INSERT. |
 | Default database | SQL tabs always use the connection database as their default schema. There is no schema selector. To query another accessible database, qualify the name, for example ``SELECT * FROM `other_database`.`orders`;`` (using backtick-quoted identifiers in SQL). |
 | Bind values | Open the bind-value panel from the SQL toolbar. Detected `:name` placeholders each have a Text / Number / Date field and an explicit NULL checkbox. Empty text remains an empty string. Dates use the configured input date format; numbers preserve exact decimal text (up to 65 total digits and 30 fractional digits), including values beyond JavaScript's integer range. Number/date placeholders are explicitly cast in the submitted SQL; quoted strings and comments are untouched. |
-| Parse | Obtain an estimated `EXPLAIN FORMAT=JSON` plan for SELECT/WITH SELECT using the dedicated plan IPC and main connection. The target query is not additionally executed for timing; EXPLAIN ANALYZE is never requested. The shared expandable tree shows access methods, estimates, costs and predicates. Plan aliases are not guessed as table identities. |
+| Parse | Obtain an estimated `EXPLAIN FORMAT=JSON` plan for SELECT/WITH SELECT using the dedicated plan IPC and main connection. The target query is not additionally executed for timing; EXPLAIN ANALYZE is never requested. The shared expandable tree shows access methods, estimates, costs and predicates. On MySQL 9, connection setup selects JSON plan version 1 for the main session because newer servers default to version 2; global and background-session settings are unchanged. Plan aliases are not guessed as table identities. |
 | Execution Log / History | Use the Oracle-style result tabs to search logs and saved history, replace editor text or open a history entry in a new SQL tab. History respects settings and retention limits. Private execution excludes SQL from saved history and masks logs; sensitive credential statements are also excluded. |
 | Results | Inspect/copy cells, transpose rows and columns, export the current result and resize/maximize the editor/result panes using the common SQL controls. Only the latest successful row result is retained. |
 | SQL tuning | From a plan result, request AI tuning with the exact analyzed SQL/database/binds and prior matching execution evidence, native JSON plan, catalog statistics, SHOW CREATE and index information. When AI is unavailable, save a text request for an external chat. Bind values and plan predicates are masked unless explicitly shared for that plan. No row samples are collected; proposals are never executed automatically. |
@@ -46,7 +50,7 @@ Only the default MySQL quoting modes are supported. Connections whose default SQ
 
 ## Disposable real-database tests
 
-Requires Docker Compose and OpenSSL. No existing database/container is changed. The fixture uses a pinned MySQL image, localhost port `13306`, a temporary in-memory data directory and dummy credentials (`test` / `test`, database `mb_test`). Do not expose it to the network or use it as a permanent database.
+Requires Docker Compose and OpenSSL. No existing database/container is changed. The 8.4 fixture uses a pinned MySQL image, localhost port `13306`, a temporary in-memory data directory and dummy credentials (`test` / `test`, database `mb_test`). Do not expose it to the network or use it as a permanent database.
 
 ```sh
 node scripts/prepare-mysql-test-tls.cjs
@@ -74,7 +78,7 @@ The header uses the same Git and AI menus as Oracle/PostgreSQL. Git settings, no
 
 Table, View, Index, Trigger, Procedure and Function expand into cached, searchable 100-item lists. The source tab reads complete native `SHOW CREATE` output and relevant creation SQL mode/character-set information. Missing definition privileges are reported as errors, including a NULL routine definition; no empty source is committed as a successful read. View/routine/trigger source drafts can be edited locally or exported. The table Source tab directly displays the shared read-only version-control component and has no coding-AI editor. Git Commit, history, comparison of revisions and the schema-wide review use the common Git screens. A schema review reads definitions from the DB; the table/view/trigger/procedure/function Git tabs record the fetched DB definition. Git actions do not apply SQL; the separate explicit compile controls do.
 
-Configure an OpenAI-compatible provider through AI → Settings. SQL and definition editors expose the shared Ask AI button, reference-object selection, request brief, environment information, send preview and explicit diff/adoption workflow. SQL proposals identify the MySQL 8.4 dialect. Definition proposals must retain the selected category/schema/name and are adopted only into the local editor. Routine/trigger conversations and adopted summaries are scoped to the MySQL connection and can supply Git commit summaries. SQL requests remain editor-scoped, as in the existing SQL workspaces.
+Configure an OpenAI-compatible provider through AI → Settings. SQL and definition editors expose the shared Ask AI button, reference-object selection, request brief, environment information, send preview and explicit diff/adoption workflow. SQL proposals identify the MySQL dialect; the AI request environment includes the actual connected server version. Definition proposals must retain the selected category/schema/name and are adopted only into the local editor. Routine/trigger conversations and adopted summaries are scoped to the MySQL connection and can supply Git commit summaries. SQL requests remain editor-scoped, as in the existing SQL workspaces.
 
 MySQL environment information describes the actual main session: version, default database, SQL mode, timezone, character set, collation and case handling. Immutable settings are captured on connection; the current default DB is tracked by the adapter. Reading this context does not issue a new SQL probe, overwrite ROW_COUNT(), commit or roll back pending work. Definition metadata uses the background connection and contains no table rows. Native source can contain a DEFINER account and comments: inspect the send preview before sharing it. Provider credentials and connection passwords are never added to that context.
 
@@ -137,11 +141,11 @@ The copy/statistics semantics follow the [MySQL CREATE TABLE ... SELECT referenc
 
 ## SQL workspace regression coverage
 
-The SQL screen reuses the Oracle/PostgreSQL result/log/history panel and pane controls. `tests/mysql-sql-workspace.test.cjs` checks MySQL quote/comment boundaries, the reported fifteen-row employee INSERT, selection-only execution, sequential requests, stop-on-error/cancel, history privacy, immutable analyzed snapshots, bind masking and alias-safe tuning metadata. `tests/mysql/sql-window.test.cjs` verifies that INSERT, Commit/Rollback, savepoints, readonly planning and background tuning metadata work against the disposable MySQL 8.4 service. The employee data is fictional and test tables use random MBT names with cleanup.
+The SQL screen reuses the Oracle/PostgreSQL result/log/history panel and pane controls. `tests/mysql-sql-workspace.test.cjs` checks MySQL quote/comment boundaries, the reported fifteen-row employee INSERT, selection-only execution, sequential requests, stop-on-error/cancel, history privacy, immutable analyzed snapshots, bind masking and alias-safe tuning metadata. `tests/mysql/sql-window.test.cjs` verifies that INSERT, Commit/Rollback, savepoints, readonly planning and background tuning metadata work against both pinned disposable MySQL services. The employee data is fictional and test tables use random MBT names with cleanup.
 
 Electron UI tests exercise history recall into a new tab, the estimated plan tree, tuning-file export without AI, an integrated AI send preview without submitting a request, and cancellation before the next script statement. Existing Git/source/table workflows continue to run. No paid AI API is part of these tests.
 
-Planning and execution times are distinct. MySQL optimizer statistics and costs are estimates; obtaining a plan does not measure the target query. MySQL may evaluate expressions during optimization, as documented for [EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html); inspect SQL and functions before requesting a plan. User-defined functions can have side effects. Complex CTE/view dependencies and inaccessible table metadata are explicitly left unresolved rather than guessed. The initial plan decoder accepts MySQL 8.4's query_block JSON representation and reports unsupported representations as errors.
+Planning and execution times are distinct. MySQL optimizer statistics and costs are estimates; obtaining a plan does not measure the target query. MySQL may evaluate expressions during optimization, as documented for [EXPLAIN](https://dev.mysql.com/doc/refman/8.4/en/explain.html); inspect SQL and functions before requesting a plan. User-defined functions can have side effects. Complex CTE/view dependencies and inaccessible table metadata are explicitly left unresolved rather than guessed. The plan decoder accepts the query_block JSON representation; connection setup on 9.x explicitly selects version 1 and reports unsupported representations as errors.
 
 ### Table header and source parity
 
@@ -290,7 +294,7 @@ Binary logging may require additional server privileges or administrator configu
 
 ## AUTO_INCREMENT management
 
-MySQL 8.4 uses table-column AUTO_INCREMENT rather than standalone Oracle-style sequences. Open a table, select **Structure**, and use **Auto increment** at the top of the lower pane, above the index list.
+MySQL uses table-column AUTO_INCREMENT rather than standalone Oracle-style sequences. Open a table, select **Structure**, and use **Auto increment** at the top of the lower pane, above the index list.
 
 | Item | Behavior |
 | --- | --- |
@@ -427,7 +431,7 @@ All reads use the background connection; cancellation/termination reuses the pro
 References: [MySQL data locks](https://dev.mysql.com/doc/refman/8.4/en/performance-schema-data-locks-table.html), [MySQL data lock waits](https://dev.mysql.com/doc/refman/8.4/en/performance-schema-data-lock-waits-table.html).
 
 
-## Read-only tablespaces and storage (MySQL 8.4)
+## Read-only tablespaces and storage
 
 The DBA menu and command palette open **Tablespaces & storage**. The resizable
 upper list supports search, tablespace-type filtering, refresh and export. The
@@ -767,3 +771,20 @@ before copy creation instead of discarding results or committing isolated data.
 The existing SQL/type restrictions also apply, including JSON OUT and explicit
 parameter charset/collation modifiers not represented in the trace's parameter
 contract. See [the procedure matrix](TESTING.md#mysql-niche-procedure-arguments-handlers-and-result-boundaries).
+
+## MySQL 9 verification
+
+The MySQL option on the login screen covers both server families. The 9.7 fixture is separate from the existing 8.4 service, binds only to 127.0.0.1:13307 and uses the same disposable mb_test/test/test credentials. Its data directory is tmpfs. Do not upgrade or recreate an existing business/test server to run these checks.
+
+```sh
+node scripts/prepare-mysql-test-tls.cjs
+docker compose -f tests/fixtures/mysql9/compose.yml up -d --wait
+MONABASE_MYSQL_TEST_VERSION=9.7 MONABASE_MYSQL_DISPOSABLE=1 npm run test:mysql
+MONABASE_MYSQL_TEST_VERSION=9.7 MONABASE_MYSQL_DISPOSABLE=1 MONABASE_MYSQL_UI_FEATURES=1 npx electron tests/e2e/mysql.cjs
+# Separately owned container, not the persistent local fixture:
+MONABASE_MYSQL_TEST_VERSION=9.7 MONABASE_MYSQL_DATABASE_DISPOSABLE=1 npm run test:mysql:database
+```
+
+Unset MONABASE_MYSQL_TEST_VERSION (or use 8.4) for existing tests on port 13306. Tests reject arbitrary versions/ports through the shared fixture selector. GitHub Actions runs both pinned versions, including SQL/transactions/metadata/data-generation/traces and real-DB UI/Git with a simulated paid-AI boundary. No real AI API request is made. Test fixtures assert the actual server version and native caching_sha2_password handshake, plan format and isolation.
+
+References: [MySQL JSON plan versions](https://dev.mysql.com/doc/refman/9.7/en/explain.html), [removed native-password authentication](https://dev.mysql.com/doc/relnotes/mysql/9.7/en/news-9-0-0.html), [official image definitions](https://github.com/docker-library/official-images/blob/master/library/mysql).

@@ -83,7 +83,7 @@ export function useAiSqlGeneration(options: AiSqlGenerationOptions) {
         latest.current.language.startsWith('ja')
           ? 'Write explanations and clarification questions in Japanese. Keep JSON keys and program identifiers unchanged.'
           : 'Write explanations and clarification questions in English. Keep JSON keys and program identifiers unchanged.',
-        `${latest.current.dbType === 'oracle' ? 'Oracle' : latest.current.dbType === 'mysql' ? 'MySQL 8.4' : 'PostgreSQL'}のSQLを作成・修正してください。`,
+        `${latest.current.dbType === 'oracle' ? 'Oracle' : latest.current.dbType === 'mysql' ? 'MySQL' : 'PostgreSQL'}のSQLを作成・修正してください。`,
         '回答はstatus、source、messageの3項目だけのJSONオブジェクトとし、キーはこの順序にしてください。JSONの外に説明やMarkdownを付けず、detailsなどの項目を追加しないでください。',
         '成功: {"status":"success","source":"SQL全文","message":""}',
         '追加質問: {"status":"question","source":"","message":"Clarification in the UI language"}',

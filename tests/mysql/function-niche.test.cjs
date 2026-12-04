@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{randomBytes,createHash}=require('node:crypto');
 const Client=require('../../electron/mysql/mysqlClient'),{getProcedure}=require('../../electron/mysql/procedureService'),{executeMysqlTrace}=require('../../electron/mysql/traceService'),{getTraceInputs}=require('../../electron/mysql/traceInputs'),{describeTraceTables}=require('../../electron/mysql/traceTables'),{createTraceDatabase}=require('../../electron/services/traceStore'),{createTraceIdentity}=require('../../electron/services/traceFiles');
 test('MySQL niche function trace preserves native returns, side-effect isolation, errors and unsupported-syntax refusal',{timeout:60000},async t=>{
@@ -19,7 +20,7 @@ test('MySQL niche function trace preserves native returns, side-effect isolation
   }
  };
  try{
-  await c.connect({host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'});const open=c.openTraceConnection.bind(c);c.openTraceConnection=async(...args)=>{workers++;return open(...args);};
+  await c.connect({host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'});const open=c.openTraceConnection.bind(c);c.openTraceConnection=async(...args)=>{workers++;return open(...args);};
   await native(`CREATE TABLE ${q(lookup)}(id INT PRIMARY KEY,amount INT) ENGINE=InnoDB`);owned.push(['TABLE',lookup]);await native(`INSERT INTO ${q(lookup)} VALUES(1,10),(2,20),(999,777)`);await c.commit();await native(`CREATE PROCEDURE ${q(procedure)}(OUT answer INT) SET answer=9`);owned.push(['PROCEDURE',procedure]);
   await t.test('An unsigned BIGINT maximum survives parameter conversion, arithmetic and native return typing',()=>verify({parameters:'p_value BIGINT UNSIGNED',returns:'BIGINT UNSIGNED',body:'BEGIN DECLARE exact_value BIGINT UNSIGNED DEFAULT p_value; SET exact_value=exact_value+1; RETURN exact_value; END',cases:[{args:{p_value:'18446744073709551614'},expected:'18446744073709551615'}],inspect:r=>assert.ok(r.steps.some(s=>s.variables.exact_value==='18446744073709551615'))}));
   await t.test('A DECIMAL return rounds only at the native RETURNS scale and preserves the full input in evidence',()=>verify({parameters:'p_value DECIMAL(30,6)',returns:'DECIMAL(30,4)',body:'BEGIN DECLARE exact_value DECIMAL(30,6) DEFAULT p_value; RETURN exact_value; END',cases:[{args:{p_value:'9007199254740993.125490'},expected:'9007199254740993.1255'}],inspect:r=>assert.ok(r.steps.some(s=>s.variables.exact_value==='9007199254740993.125490'))}));

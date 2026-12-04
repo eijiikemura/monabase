@@ -1,12 +1,13 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),{randomBytes}=require('node:crypto'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const Client=require('../../electron/mysql/mysqlClient'),{getProcedure}=require('../../electron/mysql/procedureService'),{executeMysqlTrace}=require('../../electron/mysql/traceService'),{createTraceDatabase}=require('../../electron/services/traceStore');
 test('MySQL native nested scopes, handlers, cursors and parser diagnostics retain their semantics',{timeout:30000},async t=>{
  assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');const c=new Client(),base='MBT_'+randomBytes(6).toString('hex'),owned=[],dir=fs.mkdtempSync(path.join(os.tmpdir(),'mb-nested-')),Database=createTraceDatabase('mysql',{getStoragePaths:()=>({traceDirectory:dir})});
  const native=sql=>c.main.promise().query(sql),make=async(body,kind='FUNCTION')=>{const name=base+'_'+owned.length;await native(`CREATE ${kind} ${name}(${kind==='PROCEDURE'?'OUT answer INT':''}) ${kind==='FUNCTION'?'RETURNS INT DETERMINISTIC ':''}BEGIN ${body} END`);owned.push([kind,name]);return getProcedure(c,{schema:'mb_test',name},kind);};
  const run=info=>executeMysqlTrace(c,{schema:'mb_test',objectName:info.name,objectType:info.kind,sourceText:info.source,mysqlFingerprint:info.fingerprint,args:{}},{Database});
- try{await c.connect({host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'});
+ try{await c.connect({host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'});
  await t.test('Shadowed local types remain distinct and labelled block exits preserve the outer value',async()=>{
   const info=await make("DECLARE value INT DEFAULT 10; DECLARE total INT DEFAULT 0; inside: BEGIN DECLARE value VARCHAR(10) DEFAULT 'inner'; SET total=CHAR_LENGTH(value); LEAVE inside; SET total=999; END inside; RETURN value+total;");
   const expected=Number((await native('SELECT '+info.name+'()'))[0][0][0]),r=await run(info);assert.equal(expected,15);assert.equal(r.info.execution_status,'complete',r.info.execution_error);assert.equal(Number(r.returnValues[0].value),expected);assert.equal(r.info.variable_types.value.toLowerCase(),'int');assert.ok(Object.keys(r.info.variable_types).some(k=>/^B\d+\.value$/.test(k)));assert.ok(r.steps.some(s=>Object.entries(s.variables).some(([k,v])=>/^B\d+\.value$/.test(k)&&v==='"inner"')));assert.ok(r.steps.some(s=>s.logText==='return'&&s.variables.value==='10'));assert.ok(!r.steps.some(s=>Object.values(s.variables).includes('999')));

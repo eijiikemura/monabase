@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test');const assert=require('node:assert/strict');const {randomBytes}=require('node:crypto');
 const {sourceFileName}=require('../../electron/services/gitSourceNames');
 const fs=require('node:fs');const path=require('node:path');
@@ -20,7 +21,7 @@ test('Disposable MySQL views: native definitions, main-session data, reviewed DD
   };
   const deps={'@/shared/api/desktop':{ipcRenderer:{invoke}}},{repository}=viewModules(invoke),listing=loadTypeScript('src/features/objects/mysqlObjects.ts',deps),tableRepo=loadTypeScript('src/features/mysql/table/tableRepository.ts',deps),model=loadTypeScript('src/features/mysql/table/tableModel.ts');
   try{
-    const config={dbType:'mysql',host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'};
+    const config={dbType:'mysql',host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'};
     await client.connect(config);await other.connect(config);
     await client.execute(`CREATE TABLE ${q(table)}(id INT PRIMARY KEY,label VARCHAR(100),amount DECIMAL(30,8),stamp DATETIME(6)) ENGINE=InnoDB`);
     await client.execute(`CREATE ALGORITHM=MERGE SQL SECURITY INVOKER VIEW ${q(view)} AS SELECT id,label,amount,stamp FROM ${q(table)} WHERE id>0 WITH CASCADED CHECK OPTION`);views.add(view);

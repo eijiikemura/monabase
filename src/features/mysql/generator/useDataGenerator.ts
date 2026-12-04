@@ -110,7 +110,7 @@ export function useDataGenerator(props: GeneratorProps) {
       const metadata = await loadTableMetadata(target.schema, target.table);
       const ddl = await backgroundRows(`SHOW CREATE TABLE ${mysqlTableName(target.schema, target.table)}`, {});
       const definition = ddl[0]?.['Create Table']; if (typeof definition !== 'string') throw new Error(t('mysql_table_metadata_retry'));
-      let output = t('data_prompt_json_generation_request') + '\nDatabase: MySQL 8.4. InnoDB. No Oracle or PostgreSQL syntax.\n' + t('1_target_table_information') + target.schema + '.' + target.table + '\n' + t('table_ddl_constraints_indexes_triggers_information') + definition + '\n';
+      let output = t('data_prompt_json_generation_request') + '\nDatabase: MySQL. InnoDB. No Oracle or PostgreSQL syntax.\n' + t('1_target_table_information') + target.schema + '.' + target.table + '\n' + t('table_ddl_constraints_indexes_triggers_information') + definition + '\n';
       output += '\n[Constraints, indexes, triggers and estimated statistics]\n' + JSON.stringify({ table: metadata.table, indexes: metadata.indexes, checks: metadata.checks, triggers: metadata.triggers, foreignKeys: metadata.relations });
       const outgoing = metadata.relations.filter(fk => fk.TABLE_SCHEMA === target.schema && fk.TABLE_NAME === target.table);
       const groups = new Map<string, typeof outgoing>();

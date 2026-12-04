@@ -51,7 +51,7 @@ test('MySQL builder AI carries native references, reviews MySQL SQL and adopts s
   try {
     await f.state.handleAddObjectsToBuilder([object('demo')]); await f.flush(); const a = f.state.queryTables[0];
     f.state.handleFieldDoubleClick(a, 'amount'); await f.flush(); await f.state.handleRequestAi(); await f.flush();
-    assert.equal(f.contexts.length, 1); const context = f.contexts[0]; assert.match(context.referencePrompt, /MySQL 8.4/); assert.match(context.referencePrompt, /CREATE TABLE/); assert.equal(context.targetTabId, 1);
+    assert.equal(f.contexts.length, 1); const context = f.contexts[0]; assert.match(context.referencePrompt, /MySQL\b/); assert.match(context.referencePrompt, /CREATE TABLE/); assert.equal(context.targetTabId, 1);
     const answer = JSON.stringify({ queryTables: f.state.queryTables, queryFields: f.state.queryFields.map(field => ({ ...field, groupBy: 'SUM', sort: 'DESC' })), queryJoins: [] });
     context.onResponse(answer); await f.flush(); assert.match(f.state.ai.review.afterSql, /SUM\(t1\.`amount`\)/); assert.equal(f.state.queryFields[0].groupBy, '');
     await f.state.ai.applyReview(); await f.flush(); assert.equal(f.state.queryFields[0].groupBy, 'SUM'); assert.ok(!f.calls.some(c => c[0] === 'execute-sql'));

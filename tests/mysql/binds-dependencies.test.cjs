@@ -1,10 +1,11 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),{randomBytes}=require('node:crypto');
 const Client=require('../../electron/mysql/mysqlClient'),{loadTypeScript}=require('../helpers/loadTypeScript.cjs'),{getProcedure}=require('../../electron/mysql/procedureService'),{getRoutineDependencies}=require('../../electron/mysql/routineDependencies');
 test('MySQL typed bind forms retain exact numeric/JSON types and native date/null/text values; dependency reads preserve pending work',{timeout:20000},async()=>{
  assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');const c=new Client(),base='MBT_'+randomBytes(6).toString('hex'),created=[],q=s=>'`'+s+'`',native=sql=>c.main.promise().query(sql);
- try{await c.connect({host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'});
+ try{await c.connect({host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'});
  const bindings=loadTypeScript('src/features/mysql/sqlBindings.ts'),sql="SELECT :n AS n,:day AS day,:empty AS blank,:absent AS absent,JSON_OBJECT('n',:n) AS payload",fields={N:{type:'NUMBER',value:'9007199254740993.125',isNull:false},DAY:{type:'DATE',value:'15/11/2026 13:14:15',isNull:false},EMPTY:{type:'STRING',value:'',isNull:false},ABSENT:{type:'NUMBER',value:'',isNull:true}};
  const result=await c.execute(bindings.mysqlBindingSql(sql,fields),bindings.mysqlBindingValues(bindings.mysqlBindingNames(sql),fields,'DD/MM/YYYY HH:mm:ss'));assert.equal(result.rows[0].n,'9007199254740993.125');assert.equal(result.rows[0].day,'2026-11-15 13:14:15.000000');assert.equal(result.rows[0].blank,'');assert.equal(result.rows[0].absent,null);assert.ok(result.rows[0].payload.includes('9007199254740993.125'));assert.ok(!result.rows[0].payload.includes('"9007199254740993'));
  for(const table of [base,base+'_hold']){await native('CREATE TABLE '+q(table)+'(id INT PRIMARY KEY,n INT) ENGINE=InnoDB');created.push(['TABLE',table]);}

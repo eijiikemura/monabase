@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{randomBytes}=require('node:crypto'),mysql=require('mysql2');
 const Client=require('../../electron/mysql/mysqlClient'),{getTriggerTraceInputs,executeMysqlTriggerTrace}=require('../../electron/mysql/triggerTraceService'),{getTraceInputs}=require('../../electron/mysql/traceInputs'),{describeTraceTables}=require('../../electron/mysql/traceTables'),{createTraceDatabase}=require('../../electron/services/traceStore'),{createTraceIdentity}=require('../../electron/services/traceFiles');
 test('MySQL niche trigger tracing compares native outcomes, saved evidence and safe unsupported-syntax refusal',{timeout:60000},async t=>{
@@ -24,7 +25,7 @@ test('MySQL niche trigger tracing compares native outcomes, saved evidence and s
   }finally{await c.rollback();await native('DROP TRIGGER IF EXISTS '+q(name));await native('DELETE FROM '+q(target));await c.commit();}
  };
  try{
-  await c.connect({host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'});const open=c.openTraceConnection.bind(c);c.openTraceConnection=async(...args)=>{workers++;return open(...args);};
+  await c.connect({host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'});const open=c.openTraceConnection.bind(c);c.openTraceConnection=async(...args)=>{workers++;return open(...args);};
   await native(`CREATE TABLE ${q(target)}(id INT PRIMARY KEY,n INT,amount DECIMAL(30,6),label VARCHAR(160),stamp DATETIME(6)) ENGINE=InnoDB`);owned.push(['TABLE',target]);await native(`CREATE TABLE ${q(lookup)}(id INT PRIMARY KEY,amount INT) ENGINE=InnoDB`);owned.push(['TABLE',lookup]);await native(`INSERT INTO ${q(lookup)} VALUES(1,10),(2,20),(999,777)`);await c.commit();
   await native(`CREATE PROCEDURE ${q(procedure)}(OUT answer INT) SET answer=9`);owned.push(['PROCEDURE',procedure]);
   await t.test('A no-match CASE preserves native error 1339 and the numeric CONTINUE handler',()=>exercise({body:'BEGIN\nDECLARE seen INT DEFAULT 0;\nDECLARE CONTINUE HANDLER FOR 1339 SET seen=7;\nCASE NEW.n WHEN 99 THEN SET seen=99; END CASE;\nSET NEW.n=seen+1;\nEND',expected:rows=>assert.equal(rows[0].n,'8'),inspect:r=>assert.ok(r.steps.some(s=>s.logText==='handler-entry'))}));

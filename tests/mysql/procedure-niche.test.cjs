@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{randomBytes,createHash}=require('node:crypto');
 const Client=require('../../electron/mysql/mysqlClient'),{getProcedure}=require('../../electron/mysql/procedureService'),{executeMysqlTrace}=require('../../electron/mysql/traceService'),{getTraceInputs}=require('../../electron/mysql/traceInputs'),{describeTraceTables}=require('../../electron/mysql/traceTables'),{createTraceDatabase}=require('../../electron/services/traceStore'),{createTraceIdentity}=require('../../electron/services/traceFiles');
 test('MySQL niche procedure tracing preserves native argument directions, handlers, isolated SQL and explicit refusals',{timeout:60000},async t=>{
@@ -21,7 +22,7 @@ test('MySQL niche procedure tracing preserves native argument directions, handle
   const persisted=await saved(info);assert.equal(persisted.info.executed_source,info.source);assert.equal(persisted.info.source_sha256,createHash('sha256').update(info.source).digest('hex'));assert.deepEqual(persisted.info.return_values,result.returnValues);assert.equal(persisted.steps.length,result.steps.length);assert.ok(persisted.steps.every(s=>Number.isSafeInteger(s.line_num)&&s.line_num>=1&&s.line_num<=info.source.split('\n').length));await inspect(result,info);
  };
  try{
-  await c.connect({host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'});const open=c.openTraceConnection.bind(c);c.openTraceConnection=async(...args)=>{workers++;return open(...args);};
+  await c.connect({host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'});const open=c.openTraceConnection.bind(c);c.openTraceConnection=async(...args)=>{workers++;return open(...args);};
   await native(`CREATE TABLE ${q(lookup)}(id INT PRIMARY KEY,amount INT) ENGINE=InnoDB`);owned.push(['TABLE',lookup]);await native(`INSERT INTO ${q(lookup)} VALUES(1,10),(2,20),(999,777)`);await c.commit();await native(`CREATE PROCEDURE ${q(callee)}(OUT answer INT) SET answer=9`);owned.push(['PROCEDURE',callee]);
   await t.test('Mixed IN/OUT/INOUT directions retain exact decimals and OUT starts NULL despite a caller sentinel',()=>verify({parameters:'IN seed INT, OUT answer INT, OUT untouched INT, INOUT balance DECIMAL(30,6)',body:'BEGIN SET answer=seed+IF(untouched IS NULL,1,100); SET balance=balance+seed; SET seed=99; END',args:{seed:'5',balance:'9007199254740993.123456'},expected:{answer:'6',untouched:null,balance:'9007199254740998.123456'},inspect:r=>assert.ok(r.steps.some(s=>s.variables.seed==='99'&&s.variables.untouched==='[SQL NULL]'))}));
   await t.test('An unsigned BIGINT INOUT can reach its maximum without JavaScript rounding',()=>verify({parameters:'INOUT value BIGINT UNSIGNED',body:'SET value=value+1',args:{value:'18446744073709551614'},expected:{value:'18446744073709551615'}}));

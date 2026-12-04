@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test');const assert=require('node:assert/strict');const {randomBytes}=require('node:crypto');
 const Client=require('../../electron/mysql/mysqlClient');
 test('Disposable MySQL procedures: arguments, multiple results, native transactions and safe replacement',{timeout:60000},async t=>{
@@ -8,7 +9,7 @@ test('Disposable MySQL procedures: arguments, multiple results, native transacti
   const mutation=(operation,sql,fingerprint)=>({schema,name,operation,source:sql,fingerprint});
   const call=async(args={p:'2',label:'hello'})=>{const info=await c.getProcedure({schema,name});return c.executeStored({schema,objectName:name,objectType:'PROCEDURE',args,mysqlFingerprint:info.fingerprint});};
   try{
-    await c.connect({dbType:'mysql',host:'127.0.0.1',port:'13306',database:schema,user:'test',password:'test'});
+    await c.connect({dbType:'mysql',host:'127.0.0.1',port:String(mysqlTestPort),database:schema,user:'test',password:'test'});
     await c.execute(`CREATE TABLE ${table}(id INT PRIMARY KEY) ENGINE=InnoDB`);
     await t.test('Create a compound procedure and retrieve complete typed metadata without committing pending rows',async()=>{
       const r=await c.mutateProcedure(mutation('create',source(`SET total=1234567890123456789012.12345678; SET label=CONCAT(label,'!'); SELECT p AS value; SELECT 'second' AS label; INSERT INTO ${table} VALUES(p);`)));assert.equal(r.success,true,r.error);assert.equal(r.procedure.security,'INVOKER');assert.deepEqual(r.procedure.parameters.map(p=>p.direction),['IN','OUT','INOUT']);
@@ -44,7 +45,7 @@ test('Disposable MySQL procedures: arguments, multiple results, native transacti
 });
 
 test('Disposable MySQL procedures: cancellation, session safety and aggregate result limits',{timeout:30000},async t=>{
-  assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');const config={host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'},name='MBT_'+randomBytes(6).toString('hex')+'_guard';let c=new Client();
+  assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');const config={host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'},name='MBT_'+randomBytes(6).toString('hex')+'_guard';let c=new Client();
   const raw=async body=>{await c.main.promise().query(`DROP PROCEDURE IF EXISTS ${name}`);await c.main.promise().query(`CREATE PROCEDURE ${name}() BEGIN ${body} END`);};
   const call=async()=>{const p=await c.getProcedure({schema:'mb_test',name});return c.executeStored({schema:'mb_test',objectName:name,objectType:'PROCEDURE',args:{},mysqlFingerprint:p.fingerprint});};
   try{

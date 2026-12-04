@@ -63,9 +63,9 @@ Use **read-only connection mode** for inspection: MonaBase checks permitted SQL,
 
 These protections complement a least-privilege database account and your production change process. Oracle, PostgreSQL and MySQL differ in supported operations; DDL can implicitly commit earlier work under MonaBase's transaction policy, so Rollback is not a universal undo operation.
 
-## MySQL 8.4 support
+## MySQL 8.4 / 9.x support
 
-MySQL includes SQL and table editing, test-data generation, query building, cross-tabs, ER diagrams, stored-program/trigger development and tracing, Git/AI assistance and DBA screens. MariaDB is outside this support scope.
+MySQL includes SQL and table editing, test-data generation, query building, cross-tabs, ER diagrams, stored-program/trigger development and tracing, Git/AI assistance and DBA screens. MariaDB is outside this support scope. Select MySQL to auto-detect 8.4 or 9.x; no version dropdown is needed. Dedicated fixtures verify 8.4.13 and 9.7.4. Plan compatibility on 9.x is configured only for the app session, not globally.
 
 | Feature | MySQL behavior and differences |
 | --- | --- |

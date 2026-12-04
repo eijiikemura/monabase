@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
@@ -9,7 +10,7 @@ test('Disposable MySQL generator: native metadata, all generation rules, AI refe
   assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE, '1');
   const client = new MysqlClient(), observer = new MysqlClient();
   const table = 'MBT_' + randomBytes(6).toString('hex'), parent = table + '_p'; let f;
-  const config = { dbType: 'mysql', host: '127.0.0.1', port: '13306', database: 'mb_test', user: 'test', password: 'test' };
+  const config = { dbType: 'mysql', host: '127.0.0.1', port: String(mysqlTestPort), database: 'mb_test', user: 'test', password: 'test' };
   try {
     await client.connect(config); await observer.connect(config);
     await client.execute(`CREATE TABLE \`${parent}\` (tenant INT, code INT, PRIMARY KEY(tenant,code)) ENGINE=InnoDB`);

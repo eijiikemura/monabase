@@ -1,7 +1,8 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test');const assert=require('node:assert/strict');const {randomBytes}=require('node:crypto');const Client=require('../../electron/mysql/mysqlClient');const service=require('../../electron/mysql/userRoleService');
-const config={host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'};
+const config={host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'};
 test('Dedicated MySQL account references preserve pending work without granting administrative privileges',{timeout:20000},async()=>{
  assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');const c=new Client(),table='MBT_'+randomBytes(6).toString('hex')+'_account';try{
  await c.connect(config);await c.execute('CREATE TABLE `'+table+'`(id INT PRIMARY KEY) ENGINE=InnoDB');await c.execute('INSERT INTO `'+table+'` VALUES(1)');

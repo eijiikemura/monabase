@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');const path=require('node:path');const {randomBytes}=require('node:crypto');
@@ -13,7 +14,7 @@ test('Disposable MySQL ER: native composite keys, views, reviewed synchronizatio
   assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');
   const repo=await createGitRepository(t),handlers=new Map();registerErHandlers({ipcMain:{handle:(channel,fn)=>handlers.set(channel,fn)},gitDirectory:repo.repo,t:key=>key,createGit:()=>repo.client(repo.repo)});
   const client=new MysqlClient(),other=new MysqlClient(),base='MBT_'+randomBytes(6).toString('hex'),parent=base+'_p',child=base+'_c',grand=base+'_g',view=base+'_v';let f;
-  const config={dbType:'mysql',host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'};
+  const config={dbType:'mysql',host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'};
   const object=(name,category='TABLE')=>({key:name,dbType:'mysql',schema:'mb_test',category,name,displayName:name});
   try{
     await client.connect(config);await other.connect(config);

@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
@@ -9,7 +10,7 @@ const { loadTypeScript } = require('../helpers/loadTypeScript.cjs');
 
 test('Disposable MySQL SQL workspace: reported employee INSERT, estimated plans and isolated tuning metadata', async t => {
   if (process.env.MONABASE_MYSQL_DISPOSABLE !== '1') throw new Error('Explicit disposable MySQL permission is required.');
-  const config = { host: '127.0.0.1', port: '13306', database: 'mb_test', user: 'test', password: 'test' };
+  const config = { host: '127.0.0.1', port: String(mysqlTestPort), database: 'mb_test', user: 'test', password: 'test' };
   const client = new MysqlClient(), outside = new MysqlClient();
   const table = 'MBT_' + randomBytes(6).toString('hex');
   let created = false;

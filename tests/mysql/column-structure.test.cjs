@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test');const assert=require('node:assert/strict');const {randomBytes}=require('node:crypto');const Client=require('../../electron/mysql/mysqlClient');const {loadTypeScript}=require('../helpers/loadTypeScript.cjs');
 test('Disposable MySQL column structure: native precision, unique positions and attribute-preserving edits',{timeout:60000},async t=>{
  assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');const c=new Client(),table='MBT_'+randomBytes(6).toString('hex')+'_columns',q='`'+table+'`',schema='mb_test';
@@ -8,7 +9,7 @@ test('Disposable MySQL column structure: native precision, unique positions and 
  const source=async()=>(await c.execute('SHOW CREATE TABLE '+q,{},null,false,true)).rows[0]['Create Table'];const read=()=>repo.loadTableMetadata(schema,table);
  const edit=async(name,change)=>{const m=await read(),col=m.columns.find(c=>c.COLUMN_NAME===name),definition=model.columnDefinition(await source(),name);const st=model.buildColumnChange(schema,table,m,{...model.columnForm(col),...change},definition);const r=await repo.executeTableStatement(st);assert.equal(r.success,true,r.error);return r;};
  try{
- await c.connect({host:'127.0.0.1',port:'13306',database:schema,user:'test',password:'test'});
+ await c.connect({host:'127.0.0.1',port:String(mysqlTestPort),database:schema,user:'test',password:'test'});
  await c.execute(`CREATE TABLE ${q}(id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,label VARCHAR(80) COLLATE utf8mb4_bin DEFAULT 'before' COMMENT 'old',amount DECIMAL(20,8) UNSIGNED,stamp TIMESTAMP(6) NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),state ENUM('active','inactive') DEFAULT 'active',computed_value INT GENERATED ALWAYS AS (CAST(amount AS SIGNED) + 1) VIRTUAL,hidden BIT(1) DEFAULT b'0' INVISIBLE,UNIQUE KEY label_amount(label,amount),CHECK(amount>=0)) ENGINE=InnoDB`);
  await t.test('Native metadata separates VARCHAR and DECIMAL dimensions and keeps non-primary PK cells blank',async()=>{const rows=structureRows(await read()),label=rows.find(c=>c.COLUMN_NAME==='label'),amount=rows.find(c=>c.COLUMN_NAME==='amount');assert.equal(label.TYPE_DISPLAY,'VARCHAR');assert.equal(label.LENGTH_PRECISION,'80');assert.equal(label.PK_DISPLAY,'');assert.equal(label.UK_DATA[0].composite,true);assert.equal(amount.UK_DATA[0].position,'2');assert.equal(amount.LENGTH_PRECISION,'(20, 8)');assert.equal(rows.find(c=>c.COLUMN_NAME==='stamp').LENGTH_PRECISION,'6');});
  await t.test('Background definition reads preserve pending DML and column DDL reports native implicit commit',async()=>{await c.execute(`INSERT INTO ${q}(label,amount) VALUES('pending',1.25)`);await read();await source();assert.equal(c.getMainTransactionState(),true);const r=await edit('label',{length:'120',comment:'日本語の列コメント'});assert.equal(r.hasUncommittedTx,false);await c.rollback();assert.equal((await c.execute('SELECT COUNT(*) n FROM '+q)).rows[0].n,'1');});

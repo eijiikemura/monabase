@@ -23,7 +23,7 @@ export function useMysqlEditorAi({ text, setText, active, schema, tabId, object,
   const codingTarget = useMemo<AiCodingResponseTarget>(() => ({
     ...generation.responseTarget,
     getReferencePrompt: () => [generation.responseTarget.getReferencePrompt(),
-      object ? `${isNew?'Create a new':'Edit the existing'} MySQL 8.4 ${object.category} identified by ${JSON.stringify({ schema: object.schema, name: object.name })}. Keep that exact identity and public parameters. Preserve security and session-mode semantics unless the user explicitly requests a change. Return one complete ${object.category === 'VIEW' ? 'CREATE OR REPLACE VIEW definition' : 'CREATE definition (MySQL routines do not support CREATE OR REPLACE)'}; do not include DROP, USE, SET or DELIMITER commands. Changes are local drafts and must never be described as executed or compiled.` : ''
+      object ? `${isNew?'Create a new':'Edit the existing'} MySQL ${object.category} identified by ${JSON.stringify({ schema: object.schema, name: object.name })}. Keep that exact identity and public parameters. Preserve security and session-mode semantics unless the user explicitly requests a change. Return one complete ${object.category === 'VIEW' ? 'CREATE OR REPLACE VIEW definition' : 'CREATE definition (MySQL routines do not support CREATE OR REPLACE)'}; do not include DROP, USE, SET or DELIMITER commands. Changes are local drafts and must never be described as executed or compiled.` : ''
     ].filter(Boolean).join('\n'),
     review: answer => {
       const review = generation.responseTarget.review(answer);

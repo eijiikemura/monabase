@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{randomBytes}=require('node:crypto');
 const Client=require('../../electron/mysql/mysqlClient'),{getTriggerTraceInputs,executeMysqlTriggerTrace}=require('../../electron/mysql/triggerTraceService'),{createTraceDatabase}=require('../../electron/services/traceStore'),{createTraceIdentity}=require('../../electron/services/traceFiles');
 test('MySQL real trigger trace fires isolated INSERT/UPDATE/DELETE and preserves original definitions, rows and pending work',{timeout:40000},async t=>{
@@ -7,7 +8,7 @@ test('MySQL real trigger trace fires isolated INSERT/UPDATE/DELETE and preserves
  const native=(sql,values=[])=>c.main.promise().query(sql,values),q=s=>'`'+s+'`',names=[];
  const make=async(event,timing,body)=>{const name=base+'_'+names.length;await native(`CREATE TRIGGER ${q(name)} ${timing} ${event} ON ${q(base)} FOR EACH ROW ${body}`);names.push(name);return getTriggerTraceInputs(c,{schema:'mb_test',name});};
  const run=(spec,triggerInput)=>executeMysqlTriggerTrace(c,{schema:'mb_test',objectName:spec.trigger.name,objectType:'TRIGGER',sourceText:spec.trigger.body,mysqlFingerprint:spec.trigger.fingerprint,mysqlTableFingerprint:spec.tableFingerprint,triggerInput},{Database});
- try{await c.connect({host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'});await native(`CREATE TABLE ${q(base)} (id INT AUTO_INCREMENT PRIMARY KEY,n INT,amount DECIMAL(20,2),label VARCHAR(50),derived INT GENERATED ALWAYS AS (n+1)) ENGINE=InnoDB`);await native(`INSERT INTO ${q(base)}(n,amount,label) VALUES(9,99,'original')`);await c.commit();
+ try{await c.connect({host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'});await native(`CREATE TABLE ${q(base)} (id INT AUTO_INCREMENT PRIMARY KEY,n INT,amount DECIMAL(20,2),label VARCHAR(50),derived INT GENERATED ALWAYS AS (n+1)) ENGINE=InnoDB`);await native(`INSERT INTO ${q(base)}(n,amount,label) VALUES(9,99,'original')`);await c.commit();
  await t.test('BEFORE INSERT records real NEW fields, exact decimals, original body lines and no OLD fields',async()=>{
   const spec=await make('INSERT','BEFORE','BEGIN\nDECLARE i INT DEFAULT 0;\nWHILE i < NEW.n DO\nSET NEW.amount=COALESCE(NEW.amount,0)+10;\nSET i=i+1;\nEND WHILE;\nEND');const result=await run(spec,{oldRow:{},newRow:{n:3,amount:'0',label:'[SQL NULL]'}});
   assert.equal(result.info.execution_status,'complete');assert.equal(result.info.trigger_outcome[0].amount,'30.00');assert.equal(result.steps.find(s=>s.logText==='entry').variables['NEW.id'],'0');assert.ok(result.steps.some(s=>s.lineNum===4&&s.loopPath==='L1_iter3'&&s.logText==='after'&&s.variables['NEW.amount']==='30.00'));assert.ok(result.steps.every(s=>!Object.keys(s.variables).some(k=>k.startsWith('OLD.'))));assert.ok(result.steps.some(s=>s.variables['NEW.label']==='"[SQL NULL]"'));assert.equal(result.info.executed_source,spec.trigger.body);

@@ -19,7 +19,7 @@ test('MySQL AI proposals name the correct dialect, require review and reject sta
     const render = () => { const result = h.render(() => useAiSqlGeneration(props)); h.commit(); return result; };
     try {
       const response = render().responseTarget;
-      assert.match(response.getReferencePrompt(), /MySQL 8\.4/);
+      assert.match(response.getReferencePrompt(), /MySQL\b/);
       assert.ok(response.getReferencePrompt().includes(loadTypeScript('src/features/ai/sqlGenerationPrompt.ts').SQL_GENERATION_SCOPE));
       assert.doesNotMatch(response.getReferencePrompt(), /PostgreSQLのSQL/);
       response.start(); const review = response.review(JSON.stringify({ status: 'success', source: 'SELECT 42 AS answer', message: '' }));

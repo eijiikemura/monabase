@@ -97,7 +97,7 @@ test('MySQL plan parser preserves nested access paths and tuning context masks e
   const snapshot = { sql: 'SELECT * FROM `demo`.`orders` o WHERE label=:label', schema: 'demo', rows, binds: [{ name: 'label', placeholder: 'label', type: 'string', value: 'secret-value' }] };
   const masked = await buildMysqlTuningPrompt(snapshot, 'MySQL 8.4', false, 'ja');
   assert.ok(!masked.includes('secret-value')); assert.match(masked, /Japanese/); assert.match(masked, /ALL/); assert.match(masked, /1.20/); assert.match(masked, /CREATE TABLE/); assert.match(masked, /estimates/);
-  const shared = await buildMysqlTuningPrompt(snapshot, 'MySQL 8.4', true, 'en'); assert.match(shared, /secret-value/);
+  const shared = await buildMysqlTuningPrompt(snapshot, 'MySQL 9.7.4', true, 'en'); assert.match(shared, /secret-value/); assert.match(shared, /Environment: MySQL 9\.7\.4/); assert.doesNotMatch(shared, /MySQL 8\.4/);
   assert.ok(reads.every(([sql]) => sql.startsWith('SHOW CREATE') || sql.includes('information_schema.')));
   assert.deepEqual(plain(mysqlPlanTableCandidates("SELECT * FROM `odd``db`.`a.b` a JOIN other b ON a.id=b.id WHERE x='FROM secret'", 'demo')), [{ schema: 'odd`db', table: 'a.b' }, { schema: 'demo', table: 'other' }]);
   assert.deepEqual(plain(mysqlPlanTableCandidates('WITH selected AS (SELECT * FROM real_table) SELECT * FROM selected', 'demo')), [{ schema: 'demo', table: 'real_table' }]);

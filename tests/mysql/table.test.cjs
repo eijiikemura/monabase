@@ -1,12 +1,13 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
 const MysqlClient = require('../../electron/mysql/mysqlClient');
 const { loadTypeScript } = require('../helpers/loadTypeScript.cjs');
-const config = { dbType: 'mysql', host: '127.0.0.1', port: '13306', database: 'mb_test', user: 'test', password: 'test' };
+const config = { dbType: 'mysql', host: '127.0.0.1', port: String(mysqlTestPort), database: 'mb_test', user: 'test', password: 'test' };
 
 test('Disposable MySQL table window: native metadata, exact data, optimistic edits and explicit transactions', { timeout: 60000 }, async t => {
   assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE, '1', 'Opt in to the dedicated disposable MySQL fixture.');

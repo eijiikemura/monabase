@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
@@ -11,7 +12,7 @@ test('Disposable MySQL builder: native table/view metadata, composite joins, exa
   assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE, '1');
   const client = new MysqlClient(), observer = new MysqlClient();
   const base = 'MBT_' + randomBytes(6).toString('hex'), parent = base + '_p', child = base + '_c', view = base + '_v';
-  const config = { dbType: 'mysql', host: '127.0.0.1', port: '13306', database: 'mb_test', user: 'test', password: 'test' };
+  const config = { dbType: 'mysql', host: '127.0.0.1', port: String(mysqlTestPort), database: 'mb_test', user: 'test', password: 'test' };
   let f;
   const object = (name, category = 'TABLE') => ({ key: name, dbType: 'mysql', schema: 'mb_test', category, name, displayName: name });
   try {
@@ -35,7 +36,7 @@ test('Disposable MySQL builder: native table/view metadata, composite joins, exa
     assert.equal(client.getMainTransactionState(), true); assert.equal(f.states.at(-1).hasUncommittedTx, true);
     assert.equal((await observer.execute(`SELECT COUNT(*) n FROM ${q(child)}`)).rows[0].n, '0'); await observer.rollback();
     await f.state.handleRequestAi(); await f.flush(); assert.equal(f.contexts.length, 1, f.alerts.join('\n'));
-    const context = f.contexts[0]; assert.match(context.referencePrompt, /MySQL 8.4/); assert.match(context.referencePrompt, /Fictional departments/); assert.match(context.referencePrompt, /Department name/); assert.ok(!context.referencePrompt.includes('pending-builder-row'));
+    const context = f.contexts[0]; assert.match(context.referencePrompt, /MySQL\b/); assert.match(context.referencePrompt, /Fictional departments/); assert.match(context.referencePrompt, /Department name/); assert.ok(!context.referencePrompt.includes('pending-builder-row'));
     const answer = { queryTables: f.state.queryTables, queryFields: f.state.queryFields.map(field => ({ ...field, groupBy: field.columnName === 'amount' ? 'SUM' : 'GROUP BY' })), queryJoins: f.state.queryJoins };
     const before = f.calls.filter(c => c[0] === 'execute-sql').length;
     context.onResponse(JSON.stringify(answer)); await f.flush(); assert.match(f.state.ai.review.afterSql, /SUM\(t2\.`amount`\)/);

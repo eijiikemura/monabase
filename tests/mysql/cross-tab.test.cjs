@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
@@ -10,7 +11,7 @@ const { quoteMysql: q } = loadTypeScript('src/features/mysql/table/tableModel.ts
 test('Disposable MySQL cross-tab: aggregates, exact decimals, dates, classes, views and reversible main-session reads', { timeout: 60000 }, async t => {
   assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');
   const client=new MysqlClient(), observer=new MysqlClient(), base='MBT_'+randomBytes(6).toString('hex'), view=base+'_v'; let f;
-  const config={ dbType:'mysql',host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test' };
+  const config={ dbType:'mysql',host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test' };
   try {
     await client.connect(config); await observer.connect(config);
     await client.execute(`CREATE TABLE ${q(base)} (region VARCHAR(40), category VARCHAR(80), amount DECIMAL(40,18), stamp DATETIME, age INT, numeric_text VARCHAR(80), date_text VARCHAR(40)) ENGINE=InnoDB`);

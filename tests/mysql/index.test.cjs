@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomBytes } = require('node:crypto');
@@ -19,7 +20,7 @@ test('Disposable MySQL indexes: table-scoped identity, native metadata/DDL, depe
   const { model, repository } = indexModules(invoke);
   const listing = loadTypeScript('src/features/objects/mysqlObjects.ts', { '@/shared/api/desktop': { ipcRenderer: { invoke } } });
   try {
-    await client.connect({ dbType: 'mysql', host: '127.0.0.1', port: '13306', database: 'mb_test', user: 'test', password: 'test' });
+    await client.connect({ dbType: 'mysql', host: '127.0.0.1', port: String(mysqlTestPort), database: 'mb_test', user: 'test', password: 'test' });
     for (const table of [first, second]) await client.execute(`CREATE TABLE ${quote(table)} (id INT PRIMARY KEY,label VARCHAR(100) NOT NULL,amount INT,KEY shared(label(10) DESC)) ENGINE=InnoDB`);
     await client.execute(`CREATE TABLE ${quote(child)}(id INT PRIMARY KEY,ref INT,KEY shared(ref),CONSTRAINT ${quote(base + '_fk')} FOREIGN KEY(ref) REFERENCES ${quote(first)}(id)) ENGINE=InnoDB`);
     await t.test('Native catalog reads retain pending data, exact source, key order, direction and per-table duplicate names', async () => {

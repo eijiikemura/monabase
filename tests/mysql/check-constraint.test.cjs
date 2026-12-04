@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test');const assert=require('node:assert/strict');const {randomBytes}=require('node:crypto');const Client=require('../../electron/mysql/mysqlClient');const {loadTypeScript}=require('../helpers/loadTypeScript.cjs');
 test('Disposable MySQL CHECK window: native source, enforcement, atomic rename, DDL commit and safe failures',{timeout:60000},async t=>{
  assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');const c=new Client(),table='MBT_'+randomBytes(6).toString('hex')+'_check',q='`'+table+'`',schema='mb_test',name=table+'_positive',renamed=name+'_new';
@@ -8,7 +9,7 @@ test('Disposable MySQL CHECK window: native source, enforcement, atomic rename, 
  const run=(form,details,old,drop=false)=>c.execute(model.checkStatement(schema,table,form,details,old,drop).sql);
  const read=(n=name)=>repo.loadMysqlCheck(schema,table,n);let form={name,condition:"amount >= 0 AND label <> 'a,b)'",enforced:true};
  try{
- await c.connect({host:'127.0.0.1',port:'13306',database:schema,user:'test',password:'test'});await c.execute(`CREATE TABLE ${q}(id INT PRIMARY KEY,amount DECIMAL(12,3),label VARCHAR(80)) ENGINE=InnoDB`);
+ await c.connect({host:'127.0.0.1',port:String(mysqlTestPort),database:schema,user:'test',password:'test'});await c.execute(`CREATE TABLE ${q}(id INT PRIMARY KEY,amount DECIMAL(12,3),label VARCHAR(80)) ENGINE=InnoDB`);
  await t.test('Creating a reviewed CHECK implicitly commits pending main rows; metadata reads do not',async()=>{await c.execute(`INSERT INTO ${q} VALUES(1,1.25,'日本語')`);assert.equal(c.getMainTransactionState(),true);await run(form);assert.equal(c.getMainTransactionState(),false);await c.rollback();assert.equal((await c.execute('SELECT COUNT(*) n FROM '+q)).rows[0].n,'1');const d=await read();assert.equal(d.enforced,true);assert.match(d.condition,/amount/);assert.match(d.condition,/a,b\)/);});
  await t.test('Enforced CHECK rejects invalid DML while a not-enforced CHECK allows it and can be rolled back',async()=>{
  await assert.rejects(()=>c.execute(`INSERT INTO ${q} VALUES(2,-1,'bad')`),/check/i);

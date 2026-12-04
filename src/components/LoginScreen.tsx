@@ -475,7 +475,7 @@ export default function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
                 <Select value={config.dbType} label={t("database_type")} onChange={e => { const dbType = e.target.value; setConfig({...config, dbType, port: dbType === 'mysql' ? '3306' : dbType === 'oracle' ? '1521' : '5432', useOsAuth: false, useSysdba: false, useSshTunnel: config.useSshTunnel }); setActiveTab(0); }}>
                   <MenuItem value="oracle">Oracle Database</MenuItem>
                   <MenuItem value="postgresql">PostgreSQL</MenuItem>
-                  <MenuItem value="mysql">MySQL 8.4</MenuItem>
+                  <MenuItem value="mysql">MySQL</MenuItem>
                 </Select>
               </FormControl>
               

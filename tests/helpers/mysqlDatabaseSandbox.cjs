@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 const {spawnSync}=require('node:child_process'),{randomBytes}=require('node:crypto'),fs=require('node:fs');
 const Client=require('../../electron/mysql/mysqlClient');
+const {mysqlFixtureCompose}=require('./mysqlTestConfig.cjs');
 async function startDatabaseSandbox(){
  if(process.env.MONABASE_MYSQL_DATABASE_DISPOSABLE!=='1')throw new Error('Explicit isolated database-management environment opt-in is required.');
- const name='monabase-database-'+randomBytes(6).toString('hex'),image=fs.readFileSync(require('node:path').resolve(__dirname,'../fixtures/mysql/compose.yml'),'utf8').match(/image:\s+(mysql:[^\s]+)/)?.[1];if(!image)throw new Error('Pinned MySQL image unavailable.');
+ const name='monabase-database-'+randomBytes(6).toString('hex'),image=fs.readFileSync(mysqlFixtureCompose,'utf8').match(/image:\s+(mysql:[^\s]+)/)?.[1];if(!image)throw new Error('Pinned MySQL image unavailable.');
  const docker=args=>{const r=spawnSync('docker',args,{encoding:'utf8',timeout:120000,env:{...process.env,MYSQL_ROOT_PASSWORD:'disposable_database_test_only'}});if(r.status!==0)throw new Error('Dedicated MySQL container command failed.');return r.stdout.trim();};
  let owned=false,client;const remove=()=>{if(owned){docker(['rm','-f',name]);owned=false;}};process.once('exit',remove);const close=async()=>{try{await client?.disconnect();}finally{remove();process.removeListener('exit',remove);}};
  try{docker(['run','--rm','-d','--name',name,'-p','127.0.0.1::3306','--env','MYSQL_ROOT_PASSWORD','--tmpfs','/var/lib/mysql',image,'--skip-log-bin']);owned=true;

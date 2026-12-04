@@ -1,11 +1,12 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort } = require('../helpers/mysqlTestConfig.cjs');
 const {test}=require('node:test');const assert=require('node:assert/strict');const {randomBytes}=require('node:crypto');const Client=require('../../electron/mysql/mysqlClient');const {loadTypeScript}=require('../helpers/loadTypeScript.cjs');
 test('Disposable MySQL AUTO_INCREMENT management: live observations, exact counters, native DDL and rollback',{timeout:60000},async t=>{
   assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');const c=new Client(),other=new Client(),base='MBT_'+randomBytes(6).toString('hex'),table=base+'_ai',pending=base+'_pending',plain=base+'_plain',tiny=base+'_tiny',schema='mb_test',q=n=>'`'+n+'`';
   const model=loadTypeScript('src/features/mysql/table/tableModel.ts'),ddl=loadTypeScript('src/features/mysql/table/tableDdl.ts',{'./tableModel':model});const calls=[];
   const repository=loadTypeScript('src/features/mysql/table/tableRepository.ts',{'./tableModel':model,'@/shared/api/desktop':{ipcRenderer:{invoke:async(channel,sql,binds)=>{calls.push({channel,sql});try{return {success:true,...await c.execute(sql,binds,null,false,channel==='execute-sql-bg'),...(channel==='execute-sql'?c.getTransactionDetails():{})};}catch(error){return {success:false,error:error.message,...(channel==='execute-sql'?c.getTransactionDetails():{})};}}}}});
-  const read=()=>repository.loadTableMetadata(schema,table);const statement=(metadata,value)=>ddl.buildTableDdl(schema,table,{action:'auto-increment',value},metadata);const config={host:'127.0.0.1',port:'13306',database:schema,user:'test',password:'test'};
+  const read=()=>repository.loadTableMetadata(schema,table);const statement=(metadata,value)=>ddl.buildTableDdl(schema,table,{action:'auto-increment',value},metadata);const config={host:'127.0.0.1',port:String(mysqlTestPort),database:schema,user:'test',password:'test'};
   const run=async st=>{const r=await repository.executeTableStatement(st);assert.equal(r.success,true,r.error);return r;};
   try{
     await c.connect(config);await other.connect(config);await c.execute(`CREATE TABLE ${q(table)}(id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,label VARCHAR(80),INDEX label(label) INVISIBLE) ENGINE=InnoDB COMMENT='AUTO_INCREMENT=999'`);await c.execute(`CREATE TABLE ${q(pending)}(id INT PRIMARY KEY) ENGINE=InnoDB`);await c.execute(`CREATE TABLE ${q(plain)}(id INT PRIMARY KEY) ENGINE=InnoDB`);await c.execute(`CREATE TABLE ${q(tiny)}(id TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY) ENGINE=InnoDB`);

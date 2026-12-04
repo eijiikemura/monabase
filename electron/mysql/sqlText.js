@@ -1,7 +1,7 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
 
-// Scan the default MySQL 8.4 SQL mode, retaining quoted text but separating code.
+// Scan the supported MySQL 8.4/9 SQL modes, retaining quoted text but separating code.
 // Executable comments and client DELIMITER scripts are intentionally unsupported.
 function inspectSql(sql, binds = {}, escapeValue) {
   if (typeof sql !== 'string' || Buffer.byteLength(sql) > 1024 * 1024) throw new Error('SQL must be text of at most 1 MiB.');

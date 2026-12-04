@@ -125,7 +125,7 @@ test('Database support centralizes verified versions without versioned MySQL mar
     const support = content.pages.find(page => page.slug === 'database-support');
     assert.equal(support.group, 'start');
     assert.equal(content.pages[1], support);
-    assert.deepEqual(support.tables[0].rows.map(row => row[1]), ['23.26.3.0.0 (Oracle Database Free)', '16.15', '8.4.13']);
+    assert.deepEqual(support.tables[0].rows.map(row => row[1]), ['23.26.3.0.0 (Oracle Database Free)', '16.15', '8.4.13 / 9.7.4']);
     assert.doesNotMatch(content.ui.hero_intro, /MySQL\s+8\.4/);
     assert.ok(!support.image, 'An environment reference does not need an unrelated application screenshot');
     for (const page of content.pages) assert.doesNotMatch(page.intro, /MySQL\s+8\.4/);

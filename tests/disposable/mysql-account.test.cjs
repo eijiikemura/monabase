@@ -3,7 +3,7 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const {randomBytes}=require('node:crypto');const mysql=require('mysql2');const Client=require('../../electron/mysql/mysqlClient');const service=require('../../electron/mysql/userRoleService');
 test('Disposable MySQL accounts: reviewed administration, authentication, grants, roles, dependencies and transaction safety',{timeout:90000},async t=>{
  assert.equal(process.env.MONABASE_MYSQL_ACCOUNT_DISPOSABLE,'1','Explicit disposable-account opt-in required.');const cfg=JSON.parse(fs.readFileSync(process.env.MONABASE_MYSQL_ACCOUNT_CONFIG,'utf8'));
- assert.equal(cfg.database,'mb_accounts');assert.ok(['127.0.0.1','localhost'].includes(cfg.host));assert.notEqual(String(cfg.port),'13306');assert.match(cfg.serverUuid,/^[0-9a-f-]{36}$/i);
+ assert.equal(cfg.database,'mb_accounts');assert.ok(['127.0.0.1','localhost'].includes(cfg.host));assert.ok(!['13306','13307'].includes(String(cfg.port)), 'Account changes require a separately owned sandbox, not the normal fixtures.');assert.match(cfg.serverUuid,/^[0-9a-f-]{36}$/i);
  const c=new Client(),observer=new Client(),base='MBT_'+randomBytes(5).toString('hex'),table=base+'_data',u={user:base+'_u',host:'%'},role={user:base+'_r',host:'%'},otherRole={user:base+'_r2',host:'%'},subjects=[u,role,otherRole],secrets=[randomBytes(18).toString('hex')+"a'\\b",randomBytes(18).toString('hex')];
  const q=account=>mysql.escape(account.user)+'@'+mysql.escape(account.host);let tableCreated=false;
  const read=async target=>{const result=await service.get(c,target);assert.equal(result.success,true,result.error);return result.detail;};

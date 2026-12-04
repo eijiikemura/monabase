@@ -151,7 +151,7 @@ export function parseQueryBuilderAiAnswer(
 
 function buildReferencePrompt(options: Options, references: TableReference[]) {
   return [
-    `あなたは${options.dbType === 'oracle' ? 'Oracle' : options.dbType === 'mysql' ? 'MySQL 8.4' : 'PostgreSQL'}のクエリビルダーでSQL作成を支援します。`,
+    `あなたは${options.dbType === 'oracle' ? 'Oracle' : options.dbType === 'mysql' ? 'MySQL' : 'PostgreSQL'}のクエリビルダーでSQL作成を支援します。`,
     'ユーザーの依頼文を読み、以下の参考情報を使って回答してください。',
     '対象は提供された追加済みのテーブル・ビューと、その実在する列だけです。SQLの自動実行はしません。',
     'テーブル・ビューのコメントと列コメントを論理名の判断に使用してください。',
