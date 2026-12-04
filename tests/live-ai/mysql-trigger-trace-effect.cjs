@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort, mysqlTestVersion } = require('../helpers/mysqlTestConfig.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{randomBytes}=require('node:crypto');
 const Client=require('../../electron/mysql/mysqlClient'),{getTriggerTraceInputs,executeMysqlTriggerTrace}=require('../../electron/mysql/triggerTraceService'),{createTraceDatabase}=require('../../electron/services/traceStore'),{createTraceIdentity}=require('../../electron/services/traceFiles');
 const {triggerLoopBody}=require('../helpers/mysqlTrace.cjs'),{buildTracePrompt}=require('./trace-effect.cjs'),{createPaidSession}=require('./effect.cjs'),{readKey}=require('./runner.cjs'),{safeAiError}=require('../../electron/services/aiErrors');
@@ -18,7 +19,7 @@ async function runCase(kind,ask,onObservation=()=>{}){
  const query=(sql,values=[])=>c.main.promise().query(sql,values),q=s=>'`'+s+'`';
  const run=async(target,input)=>{const spec=await getTriggerTraceInputs(c,{schema:'mb_test',name:target});return executeMysqlTriggerTrace(c,{schema:'mb_test',objectName:target,objectType:'TRIGGER',sourceText:spec.trigger.body,mysqlFingerprint:spec.trigger.fingerprint,mysqlTableFingerprint:spec.tableFingerprint,triggerInput:input},{Database});};
  const input={oldRow:kind==='UPDATE'?{id:7,n:1,total:'10'}:{},newRow:{id:7,n:5,total:'0'}};
- try{await c.connect({host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'});
+ try{await c.connect({host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'});assert.ok(c.getDbVersion().startsWith('MySQL '+mysqlTestVersion+'.'),'Trace evidence must come from the selected disposable server version.');
  await query('CREATE TABLE '+q(table)+' (id INT PRIMARY KEY,n INT,total DECIMAL(30,2)) ENGINE=InnoDB');tableCreated=true;
  await query(`CREATE TRIGGER ${q(name)} BEFORE ${kind} ON ${q(table)} FOR EACH ROW ${triggerLoopBody()}`);created=true;
  const info=(await getTriggerTraceInputs(c,{schema:'mb_test',name})).trigger,result=await run(name,input);assert.equal(result.info.trigger_outcome[0].total,'90.00');

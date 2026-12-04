@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+const { mysqlTestPort, mysqlTestVersion } = require('../helpers/mysqlTestConfig.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{randomBytes}=require('node:crypto');
 const Client=require('../../electron/mysql/mysqlClient'),{getProcedure}=require('../../electron/mysql/procedureService'),{parseProcedure}=require('../../electron/mysql/procedureDefinition'),{executeMysqlTrace}=require('../../electron/mysql/traceService'),{createTraceDatabase}=require('../../electron/services/traceStore'),{createTraceIdentity}=require('../../electron/services/traceFiles');
 const {loopSource}=require('../helpers/mysqlTrace.cjs'),{buildTracePrompt}=require('./trace-effect.cjs'),{createPaidSession}=require('./effect.cjs'),{readKey}=require('./runner.cjs'),{safeAiError}=require('../../electron/services/aiErrors');
@@ -14,7 +15,7 @@ function validateDiagnosis(answer,trace){
 }
 async function runCase(kind,ask,onObservation=()=>{}){
  const c=new Client(),name='MBT_'+randomBytes(6).toString('hex')+'_ai',fixed=name+'_fixed',directory=fs.mkdtempSync(path.join(os.tmpdir(),'mb-ai-mysql-trace-')),Database=createTraceDatabase('mysql',{getStoragePaths:()=>({traceDirectory:directory})});let created=false,fixedCreated=false;
- try{await c.connect({host:'127.0.0.1',port:'13306',database:'mb_test',user:'test',password:'test'});await c.main.promise().query(loopSource('mb_test',name,kind));created=true;
+ try{await c.connect({host:'127.0.0.1',port:String(mysqlTestPort),database:'mb_test',user:'test',password:'test'});assert.ok(c.getDbVersion().startsWith('MySQL '+mysqlTestVersion+'.'),'Trace evidence must come from the selected disposable server version.');await c.main.promise().query(loopSource('mb_test',name,kind));created=true;
  const info=await getProcedure(c,{schema:'mb_test',name},kind),result=await executeMysqlTrace(c,{schema:'mb_test',objectName:name,objectType:kind,sourceText:info.source,mysqlFingerprint:info.fingerprint,args:{p_count:'5'}},{Database});assert.equal(Number(result.returnValues[0].value),90);
  const db=new Database(createTraceIdentity(c.lastConfig,{schema:'mb_test',objectName:name,objectType:kind}));await db.init();const trace={traceInfo:await db.getTraceInfo(),traceSteps:await db.getTraceSteps()};db.close();
  const reference=await buildTracePrompt(c,{db:'mysql',schema:'mb_test',name,kind,source:info.source},directory,Database);

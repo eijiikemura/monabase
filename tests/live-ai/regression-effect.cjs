@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Opt-in only, via test:ai:live --allow-paid --suite=regression --model=gpt-6-luna.
 const assert=require('node:assert/strict');
+const {mysqlTestPort,mysqlTestVersion}=require('../helpers/mysqlTestConfig.cjs');
 const fs=require('node:fs'),path=require('node:path');
 const {randomBytes,webcrypto}=require('node:crypto');
 const {loadModule}=require('../helpers/loadModule.cjs');
@@ -15,7 +16,7 @@ const plain=value=>JSON.parse(JSON.stringify(value));
 async function createFixture(db, savedName){
  assert.equal(process.env.MONABASE_DB_TEST_ALLOW_WRITE,'1');
  const configs=JSON.parse(fs.readFileSync(process.env.MONABASE_TEST_CONFIG,'utf8'));
- const config=db==='mysql'?{host:'127.0.0.1',port:13306,database:'mb_test',user:'test',password:'test'}:{...configs[db]};
+ const config=db==='mysql'?{host:'127.0.0.1',port:mysqlTestPort,database:'mb_test',user:'test',password:'test'}:{...configs[db]};
  assert.ok(['localhost','127.0.0.1'].includes(config.host));assert.equal(config.user,'test');
  if(db==='mysql')assert.equal(process.env.MONABASE_MYSQL_DISPOSABLE,'1');else assert.equal(config.schema,'test');
  const Client=loadModule('electron/'+(db==='oracle'?'oracle/oracleClient':db==='postgresql'?'postgres/postgresClient':'mysql/mysqlClient')+'.js',{electron:{app:{isPackaged:true}}},{performance:require('node:perf_hooks').performance},{strict:false});
@@ -34,7 +35,7 @@ async function createFixture(db, savedName){
   assert.deepEqual(failures,[],db+' cleanup must succeed');
  };
  try{
-  await client.connect(config);connected=true;
+  await client.connect(config);connected=true;if(db==='mysql')assert.ok(client.getDbVersion().startsWith('MySQL '+mysqlTestVersion+'.'));
   const identity=await client.execute(db==='oracle'?"SELECT SYS_CONTEXT('USERENV','CURRENT_SCHEMA') AS s FROM dual":db==='postgresql'?'SELECT current_schema() AS s':'SELECT DATABASE() AS s');
   assert.equal(String(Object.values(identity.rows[0])[0]),schema);
   if(db==='mysql')await client.main.promise().query(source);else await client.execute(source);owned=true;await client.commit();
