@@ -8,7 +8,7 @@ let db='oracle',language='en',saved=[],calls=0,checkCalls=0,aiCalls=0,aiEnabled=
 const settings=require('../../electron/services/settings').createSettingsStore({app:{isReady:()=>true,getLocale:()=>language},SETTINGS_FILE:path.join(temporary,'settings.json'),t:k=>k,setLanguage(){}}).load();
 ipcMain.handle('load-settings',()=>({...settings,language}));
 ipcMain.handle('get-connections',()=>[{name:'Quality fixture',dbType:db,user:'test',database:'test',host:'fixture.invalid',password:''}]);
-for(const [channel,value]of Object.entries({'connect-db':{success:true},'get-schemas':{success:true,schemas:['test']},'get-db-info':{success:true,info:'Quality fixture'},'git-status-check':{success:true,isRepo:false},'get-sql-history':[],'get-objects':{success:true,objects:[]},'get-columns':{success:true,columns:[]},'get-app-version':'1.1.1','report-focus-state':{},'get-focus-diagnostics':[],'execute-sql-bg':{success:true,rows:[]}}))ipcMain.handle(channel,()=>value);
+for(const [channel,value]of Object.entries({'connect-db':{success:true},'get-schemas':{success:true,schemas:['test']},'get-db-info':{success:true,info:'Quality fixture'},'git-status-check':{success:true,isRepo:false},'get-sql-history':[],'get-objects':{success:true,objects:[]},'get-columns':{success:true,columns:[]},'get-app-version':'1.1.1','report-focus-state':{},'get-focus-diagnostics':[],'execute-sql-bg':{success:true,rows:[]}}))ipcMain.handle(channel,(_event,config)=>{if(channel==='connect-db')assert.equal(config.dbType,db,'The UI must connect using the selected fixture database.');return value;});
 ipcMain.handle('get-ai-settings',()=>({isAiEnabled:aiEnabled}));
 ipcMain.handle('ask-ai',(_event,prompt)=>{aiCalls++;const start=prompt.indexOf('\n\n{');const payload=JSON.parse(prompt.slice(start+2));const suite=payload.existingSuite;const extra=JSON.parse(JSON.stringify(suite.cases[0]));extra.id='ai-extra';extra.name='AI suggested case';suite.cases.push(extra);return {success:true,answer:JSON.stringify(suite)};});
 ipcMain.handle('cancel-ai',()=>({success:true}));
@@ -34,7 +34,10 @@ app.whenReady().then(async()=>{
  win.webContents.session.webRequest.onBeforeRequest({urls:['<all_urls>']},(request,done)=>done({cancel:/^https?:/.test(request.url)}));
  for(const database of ['oracle','postgresql','mysql'])for(const lang of ['en','ja']){
   db=database;language=lang;const words=JSON.parse(fs.readFileSync(path.join(root,'src/locales',lang+'.json'),'utf8'));
-  await win.loadFile(path.join(root,'dist/index.html'));await wait(`Array.from(document.querySelectorAll('button')).some(e=>e.textContent.trim()===${JSON.stringify(words.connect)})`);await click('button',words.connect);
+  await win.loadFile(path.join(root,'dist/index.html'));
+  // A visible Connect button precedes asynchronous saved-connection loading.
+  await wait("Array.from(document.querySelectorAll('input')).some(e=>e.value==='Quality fixture')");
+  await wait(`Array.from(document.querySelectorAll('button')).some(e=>e.textContent.trim()===${JSON.stringify(words.connect)}&&!e.disabled)`);await click('button',words.connect);
   await wait(`Array.from(document.querySelectorAll('header button')).some(e=>e.textContent.trim()===${JSON.stringify(words.quality_tools)})`);await click('header button',words.quality_tools);await click('[role=menuitem]',words.quality_masking);
   await wait("!!document.querySelector('[role=dialog] input[type=file]')");
   const snapshot={format:'monabase-result',version:1,columns:['email'],rows:[['private@example.com'],['private@example.com'],[null]]};
