@@ -53,6 +53,10 @@ const protections = [
     <div class="feature-showcase"><div><p class="eyebrow">{ui.trace_label}</p><h2 id="trace-title">{ui.trace_feature_title}</h2><p>{ui.trace_session_body}</p><h3 class="detail-heading">{ui.trace_ai_title}</h3><p>{ui.trace_ai_body}</p><a href={sitePath(locale, 'guides/trace')}>{ui.learn_more} <span aria-hidden="true">→</span></a></div><Screenshot locale={locale} name="trace-debugging" alt={ui.trace_feature_title} /></div>
     <div class="feature-showcase reverse"><div><p class="eyebrow">{ui.er_label}</p><h2>{ui.er_feature_title}</h2><p>{ui.er_feature_body}</p><a href={sitePath(locale, 'guides/er-diagrams')}>{ui.learn_more} <span aria-hidden="true">→</span></a></div><Screenshot locale={locale} name="er-diagram" alt={ui.er_feature_title} /></div>
   </section>
+  <section class="feature-section" aria-labelledby="vector-title">
+    <h2 id="vector-title">{ui.vector_title}</h2><DbBadges databases={['oracle','postgresql']} label={ui.db_support}/><p class="section-intro">{ui.vector_intro}</p>
+    <div class="feature-grid">{[{title:ui.vector_local_title,body:ui.vector_local_body},{title:ui.vector_search_title,body:ui.vector_search_body},{title:ui.vector_batch_title,body:ui.vector_batch_body}].map(feature=><article class="feature-card"><h3>{feature.title}</h3><p>{feature.body}</p><a href={sitePath(locale,'guides/vector-search')}>{ui.learn_more} →</a></article>)}</div>
+  </section>
   <section class="feature-section" aria-labelledby="validation-title">
     <h2 id="validation-title">{ui.validation_title}</h2><p class="section-intro">{ui.validation_intro}</p>
     <div class="feature-grid">{validationFeatures.map(feature => <article class="feature-card"><h3>{feature.title}</h3><DbBadges databases={['oracle', 'postgresql', 'mysql']} label={ui.db_support} /><p>{feature.body}</p><a href={sitePath(locale, `guides/${feature.slug}`)}>{ui.learn_more}<span aria-hidden="true"> →</span></a></article>)}</div>

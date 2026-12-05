@@ -22,7 +22,7 @@ import { ipcRenderer, subscribeTransactionState, resetGlobalLoading } from '@/sh
 
 export interface TabInfo {
   id: number;
-  type: 'sql' | 'table' | 'create-table' | 'view' | 'sequence' | 'create-sequence' | 'stored' | 'create-stored' | 'package' | 'create-package' | 'trigger' | 'create-trigger' | 'dblink' | 'create-dblink' | 'synonym' | 'create-synonym' | 'mview' | 'create-mview' | 'mview-log' | 'create-mview-log' | 'index' | 'create-index' | 'constraint' | 'create-constraint' | 'type' | 'object-privilege' | 'user-role' | 'tablespace' | 'directory' | 'session' | 'lock' | 'builder' | 'data-generator' | 'pdb-manager' | 'bi' | 'er-diagram';
+  type: 'sql' | 'table' | 'create-table' | 'view' | 'sequence' | 'create-sequence' | 'stored' | 'create-stored' | 'package' | 'create-package' | 'trigger' | 'create-trigger' | 'dblink' | 'create-dblink' | 'synonym' | 'create-synonym' | 'mview' | 'create-mview' | 'mview-log' | 'create-mview-log' | 'index' | 'create-index' | 'constraint' | 'create-constraint' | 'type' | 'object-privilege' | 'user-role' | 'tablespace' | 'directory' | 'session' | 'lock' | 'builder' | 'data-generator' | 'pdb-manager' | 'bi' | 'er-diagram' | 'vector';
   title: string;
   initialSql: string;
   objectIdentity?: ObjectIdentity;
@@ -267,7 +267,7 @@ export const useAppOracle = (config: ConnectionConfig, settings: AppSettings) =>
       ? parseObjectIdentity(fullObjectName) : undefined;
     if (objectIdentity) fullObjectName = qualifiedObjectName(objectIdentity);
     openTab((prevTabs, nextId) => {
-      if (['object-privilege', 'user-role', 'tablespace', 'directory', 'session', 'lock', 'builder', 'data-generator', 'pdb-manager', 'bi', 'er-diagram'].includes(type)) {
+      if (['object-privilege', 'user-role', 'tablespace', 'directory', 'session', 'lock', 'builder', 'data-generator', 'pdb-manager', 'bi', 'er-diagram', 'vector'].includes(type)) {
         const existingTab = prevTabs.find(t => t.type === type);
         if (existingTab) {
           return { existingId: existingTab.id };
@@ -405,6 +405,8 @@ export const useAppOracle = (config: ConnectionConfig, settings: AppSettings) =>
       } else if (type === 'bi') {
         defaultSql = ``;
         title = t("cross_tabulation");
+      } else if (type === 'vector') {
+        title = t('vector_search');
       } else if (type === 'er-diagram') {
         defaultSql = ``;
         title = t("er_diagram_viewer");

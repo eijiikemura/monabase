@@ -16,7 +16,7 @@ const PostgresClient = require('../postgres/postgresClient');
 const { executeTracePg } = require('../postgres/traceExecutorPg');
 const { TraceDatabase: PgTraceDatabase } = require('../postgres/traceDb');
 
-function registerDatabaseHandlers({ getValidatedSettings, ipcMain, state, t, createSshHostVerifier }) {
+function registerDatabaseHandlers({ getValidatedSettings, ipcMain, state, t, createSshHostVerifier, getVectorController }) {
   const basicMysqlChannels = new Set(['connect-db', 'disconnect-db', 'get-db-info', 'get-schemas',
     'execute-regression-check', 'execute-trace', 'get-trace-data', 'get-trace-for-ai', 'delete-trace-db', 'review-mysql-definition-import', 'execute-mysql-definition-import', 'review-mysql-database', 'manage-mysql-database', 'get-mysql-database-options', 'list-mysql-databases', 'get-mysql-database-detail', 'list-mysql-tablespaces', 'get-mysql-tablespace-detail', 'list-mysql-locks', 'get-mysql-lock-detail', 'review-mysql-lock', 'manage-mysql-lock', 'list-mysql-sessions', 'get-mysql-session-detail', 'review-mysql-session', 'manage-mysql-session', 'get-mysql-object-privileges', 'review-mysql-object-privileges', 'execute-mysql-object-privileges', 'list-mysql-accounts', 'get-mysql-account', 'review-mysql-account', 'execute-mysql-account', 'execute-sql', 'execute-sql-bg', 'explain-sql', 'begin-sql-batch', 'end-sql-batch', 'commit-db', 'rollback-db', 'cancel-execution', 'get-ai-database-context', 'get-mysql-trace-inputs', 'get-mysql-trigger-trace-inputs', 'get-mysql-trigger', 'mutate-mysql-trigger', 'get-mysql-routine-dependencies', 'get-mysql-procedure', 'mutate-mysql-procedure', 'get-mysql-function', 'mutate-mysql-function', 'execute-stored']);
   const originalIpc = ipcMain;
@@ -28,6 +28,7 @@ function registerDatabaseHandlers({ getValidatedSettings, ipcMain, state, t, cre
   } };
   state.aiHistoryScopes ??= new Map();
   const sqlBatches = createSqlBatches(() => state.client);
+  if(getVectorController)require('./vector').registerVectorHandlers({ipcMain:originalIpc,state,sqlBatches,getController:getVectorController,getTransactionState:getMainTransactionStateResponse});
   for(const [channel,method] of [['review-mysql-definition-import','review'],['execute-mysql-definition-import','execute']])ipcMain.handle(channel,async(event,input)=>{
     const client=state.client;
     try{if(state.type!=='mysql'||!client)throw new Error('A MySQL connection is required.');if(sqlBatches.isReserved())throw new Error('The SQL workspace is busy.');return {success:true,...await require('../mysql/definitionImportService')[method](client,input),...(method==='execute'?getMainTransactionStateResponse(client):{})};}
@@ -480,6 +481,7 @@ function registerDatabaseHandlers({ getValidatedSettings, ipcMain, state, t, cre
 
   ipcMain.handle('commit-db', async () => {
     const dbClient = state.client;
+    if(sqlBatches.isReserved()) return {success:false,error:'Wait for the active SQL operation before committing.'};
     try {
       await dbClient.commit();
       return { success: true, ...getMainTransactionStateResponse(dbClient) };
@@ -490,6 +492,7 @@ function registerDatabaseHandlers({ getValidatedSettings, ipcMain, state, t, cre
 
   ipcMain.handle('rollback-db', async () => {
     const dbClient = state.client;
+    if(sqlBatches.isReserved()) return {success:false,error:'Wait for the active SQL operation before rolling back.'};
     try {
       await dbClient.rollback();
       return { success: true, ...getMainTransactionStateResponse(dbClient) };
@@ -599,6 +602,7 @@ function registerDatabaseHandlers({ getValidatedSettings, ipcMain, state, t, cre
   ipcMain.handle('cancel-execution', async (event, batchId) => {
     try {
       const active = sqlBatches.cancel(event, batchId);
+      if(getVectorController) getVectorController().cancelModel();
       if (batchId && !active) return { success: true };
       if (state.client && typeof state.client.breakExecution === 'function') {
         return await state.client.breakExecution();

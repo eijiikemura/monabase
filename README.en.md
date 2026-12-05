@@ -26,6 +26,8 @@ A silent, looping tour of real English UI captures with fictional data, using sc
 - Work in English or Japanese, with configurable themes and date formats.
 - **Local data validation.** Mask exported query-result copies, compare SQL results with duplicate-aware or key-based differences, and save/re-run stored-program regression cases with expected outputs and verification SELECTs. An AI assistant can propose additional cases; an external-chat request file and JSON import also work without in-app AI. Proposals require review and never run automatically. [Usage and limits](docs/DATA_VALIDATION.md).
 
+Vector search adds Oracle/PostgreSQL native vector search, local embeddings, chunk collections, HNSW validation, resumable batches and an authenticated search API. See [setup and limitations](docs/VECTOR_SEARCH.md).
+
 ## AI-native across the database workflow
 
 AI is integrated into the work you are doing, rather than limited to a generic code-completion panel:
@@ -111,7 +113,7 @@ The Astro + Starlight project in [`website/`](website/README.md) provides a bili
 
 ## Development setup
 
-The desktop app uses Electron 44. From v1.0.1, prebuilt releases support Windows x64 and macOS 13+ on Apple Silicon (arm64). Intel Macs and Linux distributions are not supported; Linux remains a test platform.
+The desktop app uses Electron 44. Distribution targets are Windows x64, macOS 13+ Apple Silicon (arm64), and Linux x64 (available with this release). Intel Mac and Linux arm64 packages are not provided. Linux common and real-DB tests remain enabled.
 
 Use Node.js 22.12 or later, npm, and access to an Oracle, PostgreSQL or MySQL database for interactive database operations.
 
@@ -136,11 +138,13 @@ npm run build:renderer
 ```sh
 npm run build
 npm run build:win
+# Run on Linux x64
+npm run build:linux
 ```
 
-These commands create desktop artifacts in `release/`. CI runs common tests on Linux and builds and verifies unpacked applications on Windows and macOS. A separate workflow tests disposable PostgreSQL, Oracle and MySQL databases and Electron sidebar operations; see [the testing guide](docs/TESTING.md). Installer creation, signing, and additional database/version checks follow [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
+These commands create desktop artifacts in `release/`. CI runs common tests on Linux and builds and verifies unpacked applications on Windows, macOS and Linux. A separate workflow tests disposable PostgreSQL, Oracle and MySQL databases and Electron sidebar operations; see [the testing guide](docs/TESTING.md). Installer creation, signing, and additional database/version checks follow [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
 
-Windows builds produce separate installer and portable EXEs. From v1.0.1, macOS Apple Silicon DMGs are Developer ID-signed, Apple-notarized and stapled. Open the DMG, drag MonaBase to Applications, eject the DMG and launch from Applications. See [macOS distribution](docs/MACOS_DISTRIBUTION.md) for the separate local signing/notarization workflow; its verified DMG and `SHA256SUMS-mac-arm64` are attached manually. Linux distributions are not provided. The manual **Prepare release** workflow builds Windows x64, generates GitHub Artifact Attestations and checksums, and attaches the files to a **draft** GitHub Release. Ordinary pushes do not publish releases. See the [release instructions](docs/RELEASE_CHECKLIST.md#prepare-a-github-release) for version tags, publication and download verification. The Windows artifacts are unsigned; their attestations do not replace OS code signing. The manually built Mac DMG has Apple notarization but no GitHub Artifact Attestation. Windows SmartScreen may warn about an unrecognized or unsigned app. **Verify the source and release files before proceeding**; do not disable SmartScreen globally. See the [installation guide](https://eijiikemura.github.io/monabase/guides/getting-started/) for more information. A Microsoft Store listing should be treated as available only after it is published.
+Windows builds produce separate installer and portable EXEs. macOS Apple Silicon DMGs are Developer ID-signed, Apple-notarized and stapled. Open the DMG, drag MonaBase to Applications, eject the DMG and launch from Applications. See [macOS distribution](docs/MACOS_DISTRIBUTION.md) for the separate local signing/notarization workflow; its verified DMG and `SHA256SUMS-mac-arm64` are attached manually. Linux x64 AppImage and tar.gz packages are built on Linux. The manual **Prepare release** workflow builds Windows and Linux x64, generates GitHub Artifact Attestations and checksums, and attaches the files to a **draft** GitHub Release. Ordinary pushes do not publish releases. See the [release instructions](docs/RELEASE_CHECKLIST.md#prepare-a-github-release) for version tags, publication and download verification. The Windows artifacts are unsigned; their attestations do not replace OS code signing. The manually built Mac DMG has Apple notarization but no GitHub Artifact Attestation. Windows SmartScreen may warn about an unrecognized or unsigned app. **Verify the source and release files before proceeding**; do not disable SmartScreen globally. See the [installation guide](https://eijiikemura.github.io/monabase/guides/getting-started/) for more information. A Microsoft Store listing should be treated as available only after it is published.
 
 Microsoft Store AppX builds use `npm run build:store`; see the [Store packaging guide](docs/MICROSOFT_STORE.md) for branded tile assets and archive verification.
 
@@ -202,3 +206,20 @@ See the [contact page](https://eijiikemura.github.io/monabase/guides/contact/) a
 English is not my first language, so I may use AI-assisted translation when communicating in English. Thank you for your understanding!
 
 **Note:** Do not send passwords, API keys, credentials, private source, personal information, or sensitive database data in public issues, discussions, or DMs. Do not disclose vulnerabilities publicly before reporting them privately.
+
+## Vector search and Linux downloads
+
+Oracle/PostgreSQL vector search finds passages by meaning. Open **View → Vector search** to generate local embeddings, manage chunks, review HNSW indexes and compare exact/approximate searches. Prepare the model explicitly once; subsequent embedding inference stays on your computer. Existing external-model vectors can be queried with a numeric JSON array.
+
+| Database | Minimum vector-search prerequisites | Verified configuration |
+| --- | --- | --- |
+| Oracle | Oracle Database 23ai (23.4+), COMPATIBLE ≥ 23.4.0. HNSW also needs vector-pool memory and index privileges | Oracle AI Database Free 23.26.3.0.0 |
+| PostgreSQL | PostgreSQL 13+ with pgvector 0.5.0+ for HNSW; enable a compatible extension in the connected database | PostgreSQL 16.16 + pgvector 0.8.7 |
+
+These technical prerequisites do not mean earlier combinations have been tested. Use maintained DB releases for deployment. Later Oracle vector features may require a newer RU / COMPATIBLE value. MySQL vector search is not included. See [requirements and references](docs/VECTOR_SEARCH.md#requirements).
+
+Reuse profiles in resumable batch jobs or the search API. The API is disabled by default, requires Bearer authentication, and uses dedicated read-only DB connections. LAN exposure additionally requires HTTPS. GUI writes use explicit Commit/Rollback; batches commit their own connection in bounded groups.
+
+This release adds **Linux x64 AppImage and tar.gz**, built on Ubuntu 24.04 CI. Linux arm64 and other distributions are not verified. Check the actual files and notes under [Releases](https://github.com/eijiikemura/monabase/releases). Grant execute permission to AppImage and provide FUSE, or extract tar.gz and run `./monabase`, preserving the whole extracted directory.
+
+Start the API with `./monabase --vector-api`, or a batch with `./monabase --vector-batch --job /absolute/job.json`. No-window execution still needs Electron's runtime environment, a display session or managed virtual display, and an unlocked OS credential store. Logged-out daemon/service operation is not verified. Keep the Electron sandbox enabled. See [Linux distribution and operation](docs/LINUX_DISTRIBUTION.md).

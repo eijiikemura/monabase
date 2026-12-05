@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+import {lazy, Suspense} from 'react';
 
 import QualityToolsMenu from '@/features/quality/QualityToolsMenu';
 import { NotificationHistoryButton } from '@/components/feedback/NotificationHost';
@@ -64,6 +65,8 @@ import AboutDialog from "@/components/AboutDialog";
 
 import { useAppOracle } from './useAppOracle';
 import { ipcRenderer } from '@/shared/api/desktop';
+
+const VectorWindow = lazy(() => import('@/features/vector/VectorWindow'));
 
 const styles = {
   appBarMenuBtn: { textTransform: 'none' as const },
@@ -212,6 +215,9 @@ interface AppOracleProps {
 
 export default function AppOracle({ config, dbInfo, schemas, settings, onDisconnect, onOpenSettings }: AppOracleProps) {
   const logic = useAppOracle(config, settings);
+  const addVectorTab = logic.handleAddTab;
+  const openVector = useCallback(() => addVectorTab('vector'), [addVectorTab]);
+  useEffect(() => { window.addEventListener('open-vector-search', openVector); return () => window.removeEventListener('open-vector-search', openVector); }, [openVector]);
   const { t } = logic;
   const theme = useTheme(); 
   
@@ -278,6 +284,7 @@ export default function AppOracle({ config, dbInfo, schemas, settings, onDisconn
             <MenuItem onClick={handleOpenBuilder} disabled={isDisconnected}>{t("query_builder")} (Ctrl+Q)</MenuItem>
             <MenuItem onClick={handleOpenBi} disabled={isDisconnected}>{t("cross_tabulation")} (Ctrl+P)</MenuItem>
             <MenuItem onClick={handleOpenDataGen} disabled={isDisconnected}>{t("data_generator")} (Ctrl+G)</MenuItem>
+            <MenuItem disabled={isDisconnected} onClick={() => { openVector(); logic.setMenuAnchorEl(null); }}>{t('vector_search')}</MenuItem>
             <MenuItem onClick={handleOpenEr} disabled={isDisconnected}>{t("er_diagram_viewer")} (Ctrl+E)</MenuItem>
           </Menu>
 
@@ -575,6 +582,8 @@ export default function AppOracle({ config, dbInfo, schemas, settings, onDisconn
                   return <PdbManagerTabOracle key={tab.id} isActive={tab.id === logic.activeTabId} />;
                 } else if (tab.type === 'bi') {
                   return <CrossTabWindowOracle key={tab.id} tabId={tab.id} isActive={tab.id === logic.activeTabId} schemas={schemas} initialSchema={config.user} inputDateFormat={settings.inputDateFormat} />;
+                } else if (tab.type === 'vector') {
+                  return <Suspense key={tab.id} fallback={<CircularProgress size={24}/>}><VectorWindow dbType="oracle" connectionName={config.name || config.database || config.user} schemas={schemas} initialSchema={schemas.includes(config.user) ? config.user : config.user.toUpperCase()} isActive={tab.id === logic.activeTabId} isAiEnabled={logic.aiLogic.isAiEnabled} onOpenAiSidebar={logic.getOpenAiSidebarForTab(tab.id)}/></Suspense>;
                 } else if (tab.type === 'er-diagram') {
                   return <ErDiagramWindow key={tab.id} tabId={tab.id} isActive={tab.id === logic.activeTabId} schemas={schemas} initialSchema={config.user} dbType="oracle" />;
                 }

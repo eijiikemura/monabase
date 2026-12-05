@@ -22,6 +22,7 @@ function fixture(respond, { confirm = () => true } = {}) {
   const ipc = { invoke: async (channel, ...args) => { calls.push({ channel, args }); return respond(channel, ...args); } };
   const mui = new Proxy({}, { get: (_target, name) => name });
   const App = loadTypeScript('src/App.tsx', {
+    '@/features/vector/vectorClient': {clearVectorTarget() {}},
     './features/ai/AiHistoryConnectionContext': { AiHistoryConnectionContext: { Provider: 'HistoryScopeProvider' } },
     react: appReact, 'react-i18next': { useTranslation: () => ({ t, i18n }) }, '@mui/material': mui,
     '@/components/feedback/NotificationHost': 'NotificationHost', './components/LoginScreen': 'Login', './components/SettingsDialog': 'Settings', './components/feedback/ScreenErrorBoundary': 'Boundary',
@@ -29,6 +30,7 @@ function fixture(respond, { confirm = () => true } = {}) {
     './app/themes': { monaTheme: 'mona', darkTheme: 'dark', simpleTheme: 'simple' }, './shared/api/desktop': { ipcRenderer: ipc }
   }, { React: appReact, alert: message => alerts.push(message), window: { addEventListener() {}, removeEventListener() {}, confirm: () => true } }).default;
   const SettingsDialog = loadTypeScript('src/components/SettingsDialog.tsx', {
+    '@/features/vector/VectorSettingsPanel': 'VectorSettingsPanel',
     react: dialogReact, 'react-i18next': { useTranslation: () => ({ t }) }, '@mui/material': mui,
     '@mui/icons-material/FolderOpen': 'Folder',
     './useSettingsDialog': loadTypeScript('src/components/useSettingsDialog.ts', {

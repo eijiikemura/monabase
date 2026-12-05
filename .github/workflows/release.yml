@@ -18,6 +18,10 @@ concurrency:
   group: prepare-release-${{ inputs.tag }}
   cancel-in-progress: false
 
+# CPU inference uses bundled ONNX libraries; do not download optional CUDA binaries.
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
 jobs:
   check:
     if: ${{ !github.event.repository.fork && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
@@ -54,6 +58,9 @@ jobs:
           - os: windows-2022
             platform: win
             arch: x64
+          - os: ubuntu-24.04
+            platform: linux
+            arch: x64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     env:
@@ -85,6 +92,8 @@ jobs:
           retention-days: 7
           path: |
             release/*.exe
+            release/*.AppImage
+            release/*.tar.gz
 
   attest:
     needs: build
@@ -109,8 +118,8 @@ jobs:
           set -euo pipefail
           cd assets
           version="${RELEASE_TAG#v}"
-          expected=("MonaBase-$version-win-x64-Setup.exe" "MonaBase-$version-win-x64-Portable.exe")
-          test "$(find . -mindepth 1 -maxdepth 1 | wc -l)" -eq 2
+          expected=("MonaBase-$version-win-x64-Setup.exe" "MonaBase-$version-win-x64-Portable.exe" "MonaBase-$version-linux-x86_64.AppImage" "MonaBase-$version-linux-x64.tar.gz")
+          test "$(find . -mindepth 1 -maxdepth 1 | wc -l)" -eq 4
           for file in "${expected[@]}"; do test -s "$file" && test ! -L "$file"; done
           sha256sum -- "${expected[@]}" > SHA256SUMS
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
@@ -152,11 +161,11 @@ jobs:
           notes="$RUNNER_TEMP/release-notes.md"
           cat > "$notes" <<'RELEASE_NOTES'
           ## 日本語
-          Windows x64向けのインストーラー版とポータブル版です。コード署名は行っていないため、Windows SmartScreenの警告が表示される場合があります。
+          Windows x64向けのインストーラー版とポータブル版、Linux x64向けのAppImageとtar.gzです。コード署名は行っていないため、Windows SmartScreenの警告が表示される場合があります。
           公開前に、この説明へ今回の変更点・注意事項・動作確認結果を日本語で記載し、その後に英語を併記してください。
 
           ## English
-          Windows x64 installer and portable builds. These files are not code-signed; Windows SmartScreen may display a warning.
+          Windows x64 installer/portable builds and Linux x64 AppImage/tar.gz builds. These files are not code-signed; Windows SmartScreen may display a warning.
           Before publishing, describe the changes, limitations and validation in Japanese first, followed by an English translation.
 
           Verify downloads with: gh attestation verify FILE --repo OWNER/REPO

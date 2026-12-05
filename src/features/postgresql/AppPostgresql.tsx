@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+import {lazy, Suspense} from 'react';
 
 import QualityToolsMenu from '@/features/quality/QualityToolsMenu';
 import { NotificationHistoryButton } from '@/components/feedback/NotificationHost';
@@ -61,6 +62,8 @@ import AboutDialog from "@/components/AboutDialog";
 
 import { useAppPostgresql } from './useAppPostgresql';
 import { ipcRenderer } from '@/shared/api/desktop';
+
+const VectorWindow = lazy(() => import('@/features/vector/VectorWindow'));
 
 const styles = {
   appBarMenuBtn: { textTransform: 'none' as const },
@@ -215,6 +218,9 @@ interface AppPostgresqlProps {
 
 export default function AppPostgresql({ config, dbInfo, schemas, settings, onDisconnect, onOpenSettings }: AppPostgresqlProps) {
   const logic = useAppPostgresql(config, settings, schemas);
+  const addVectorTab = logic.handleAddTab;
+  const openVector = useCallback(() => addVectorTab('vector'), [addVectorTab]);
+  useEffect(() => { window.addEventListener('open-vector-search', openVector); return () => window.removeEventListener('open-vector-search', openVector); }, [openVector]);
   const { t } = logic;
   const theme = useTheme(); 
   
@@ -280,6 +286,7 @@ export default function AppPostgresql({ config, dbInfo, schemas, settings, onDis
             <MenuItem onClick={handleOpenBuilder} disabled={isDisconnected}>{t("query_builder")} (Ctrl+Q)</MenuItem>
             <MenuItem onClick={handleOpenBi} disabled={isDisconnected}>{t("cross_tabulation")} (Ctrl+P)</MenuItem>
             <MenuItem onClick={handleOpenDataGen} disabled={isDisconnected}>{t("data_generator")} (Ctrl+G)</MenuItem>
+            <MenuItem disabled={isDisconnected} onClick={() => { openVector(); logic.setMenuAnchorEl(null); }}>{t('vector_search')}</MenuItem>
             <MenuItem onClick={handleOpenEr} disabled={isDisconnected}>{t("er_diagram_viewer")} (Ctrl+E)</MenuItem>
           </Menu>
 
@@ -492,6 +499,8 @@ export default function AppPostgresql({ config, dbInfo, schemas, settings, onDis
                   );
                 } else if (tab.type === 'bi') {
                   return <CrossTabWindowPostgresql key={tab.id} tabId={tab.id} isActive={tab.id === logic.activeTabId} schemas={logic.localSchemas} initialSchema={config.user} inputDateFormat={settings.inputDateFormat} dbName={config.database} userName={config.user} />;
+                } else if (tab.type === 'vector') {
+                  return <Suspense key={tab.id} fallback={<CircularProgress size={24}/>}><VectorWindow dbType="postgresql" connectionName={config.name || config.database || config.user} schemas={schemas} initialSchema={schemas.includes(config.user) ? config.user : schemas.includes('public') ? 'public' : schemas[0] || config.user} isActive={tab.id === logic.activeTabId} isAiEnabled={logic.aiLogic.isAiEnabled} onOpenAiSidebar={logic.getOpenAiSidebarForTab(tab.id)}/></Suspense>;
                 } else if (tab.type === 'er-diagram') {
                   return <ErDiagramWindow key={tab.id} tabId={tab.id} isActive={tab.id === logic.activeTabId} schemas={logic.localSchemas} initialSchema={config.user} dbType="postgres" dbName={config.database} userName={config.user} />;
                 }

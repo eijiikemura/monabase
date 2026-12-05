@@ -768,6 +768,7 @@ class OracleClient {
         for (const key of Object.keys(row)) {
           const val = row[key];
           if (val && Buffer.isBuffer(val)) newRow[key] = val.toString('hex').toUpperCase();
+          else if (ArrayBuffer.isView(val) && result.metaData?.some(column => column.name === key && column.dbTypeName === 'VECTOR')) newRow[key] = Array.from(val);
           else if (val instanceof Date) newRow[key] = formatDateToOutput(val, currentOutputDateFormat || DEFAULT_DATETIME_FORMAT);
           else newRow[key] = val;
         }

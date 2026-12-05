@@ -5,7 +5,7 @@
   "author": {
     "name": "eiji ikemura"
   },
-  "version": "1.2.1",
+  "version": "1.3.0",
   "type": "commonjs",
   "main": "electron/main.js",
   "scripts": {
@@ -35,7 +35,10 @@
     "test:ai:trace": "node tests/live-ai/trace-effect.cjs",
     "test:ai:programs": "node tests/live-ai/program-effect.cjs",
     "test:mysql": "node --test --test-concurrency=1 tests/mysql/*.test.cjs",
-    "test:mysql:database": "node --test tests/disposable/mysql-database.test.cjs"
+    "test:mysql:database": "node --test tests/disposable/mysql-database.test.cjs",
+    "test:vector": "node --test --test-concurrency=1 tests/vector/*.test.cjs",
+    "prepare:vector": "node scripts/prepare-vector-fixtures.cjs",
+    "build:linux": "node scripts/linux-release.cjs"
   },
   "build": {
     "appId": "dev.ikemura.monabase",
@@ -97,6 +100,43 @@
       "enableNodeCliInspectArguments": false,
       "onlyLoadAppFromAsar": true,
       "enableEmbeddedAsarIntegrityValidation": true
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Development",
+      "icon": "src/assets/icon.png",
+      "artifactName": "${productName}-${version}-linux-${arch}.${ext}",
+      "files": [
+        "dist/**/*",
+        "electron/**/*",
+        "src/locales/*.json",
+        "src/assets/icon.png",
+        "package.json",
+        "LICENSE",
+        "!node_modules/cpu-features/**/*",
+        "!node_modules/ssh2/lib/protocol/crypto/build/**/*"
+      ],
+      "syncDesktopName": true,
+      "executableArgs": [],
+      "extraFiles": [
+        {
+          "from": "build/linux/AppRun",
+          "to": "AppRun"
+        }
+      ]
     }
   },
   "dependencies": {
@@ -105,6 +145,7 @@
     "@codemirror/view": "^6.43.8",
     "@emotion/react": "^11.11.0",
     "@emotion/styled": "^11.11.0",
+    "@huggingface/transformers": "4.3.2",
     "@mui/icons-material": "^5.15.0",
     "@mui/material": "^5.15.0",
     "@mui/x-data-grid": "^6.18.0",
@@ -148,7 +189,8 @@
     "typescript": "^5.2.0",
     "typescript-eslint": "^8.71.1",
     "vite": "^8.3.5",
-    "wait-on": "^7.2.0"
+    "wait-on": "^7.2.0",
+    "glob": "file:scripts/glob-compat"
   },
   "description": "A desktop database IDE for Oracle and PostgreSQL, with Git integration, ER diagrams, and trace-based debugging.",
   "license": "Apache-2.0",
@@ -158,11 +200,12 @@
   "overrides": {
     "joi": "17.13.9",
     "minimatch": "$minimatch",
-    "glob@>=9.0.0": "14.0.6",
     "i18next-parser": {
       "i18next": "26.4.1"
     },
     "tar": "$tar",
-    "cross-spawn": "7.1.0"
-  }
+    "cross-spawn": "7.1.1",
+    "glob": "$glob"
+  },
+  "desktopName": "monabase.desktop"
 }

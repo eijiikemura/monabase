@@ -1,0 +1,36 @@
+# Copyright 2026 eiji ikemura
+# SPDX-License-Identifier: Apache-2.0
+name: monabase-vector-test
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f
+    ports:
+      - '127.0.0.1:15432:5432'
+    environment:
+      POSTGRES_DB: mb_vector_test
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/10-vector.sql:ro
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U test -d mb_vector_test']
+      interval: 2s
+      timeout: 5s
+      retries: 60
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart@sha256:f5ff19033860d662c821cb04eb10483fa94f14f78eae252d054291ea07028093
+    ports:
+      - '127.0.0.1:1522:1521'
+    environment:
+      ORACLE_PASSWORD: disposable_vector_admin_only
+      APP_USER: test
+      APP_USER_PASSWORD: test
+    volumes:
+      - ./oracle-init.sql:/container-entrypoint-initdb.d/10-vector.sql:ro
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh']
+      interval: 5s
+      timeout: 5s
+      retries: 90

@@ -9,7 +9,7 @@ export interface DesktopTransport {
 }
 
 const LOADING_CHANNELS = new Set([
-  'execute-regression-check', 'execute-sql', 'execute-ddl-batch', 'save-postgres-trigger', 'save-oracle-trigger', 'save-oracle-dblink', 'execute-stored', 'execute-trace', 'commit-db',
+  'vector-request', 'execute-regression-check', 'execute-sql', 'execute-ddl-batch', 'save-postgres-trigger', 'save-oracle-trigger', 'save-oracle-dblink', 'execute-stored', 'execute-trace', 'commit-db',
   'rollback-db', 'get-objects', 'get-columns', 'explain-sql', 'mutate-oracle-directory', 'mutate-oracle-object-privileges'
 ]);
 

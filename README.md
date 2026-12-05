@@ -26,6 +26,8 @@
 - 日本語と英語の表示、テーマや日付形式のカスタマイズに対応します。
 - **データ検証。** 取得結果のコピーをマスキングして保存し、SQL結果を重複件数・キー指定で比較できます。ストアドの引数と期待値・確認SELECTを保存し、回帰テストとして再実行できます。AIによるケース追加の提案と、AI未設定時の依頼ファイル出力・回答JSON読込にも対応し、内容の確認後に明示実行します。[使い方と制約](docs/DATA_VALIDATION.md)。
 
+- **ベクトル検索。** Oracle／PostgreSQLのネイティブベクトル列を検索し、ローカルでの文章のベクトル化、チャンク管理、HNSW索引、完全検索と近似検索の比較、再開可能なバッチ、認証付き検索APIを利用できます。[設定と制約](docs/VECTOR_SEARCH.md)。
+
 ## データベース開発の各工程を支援するAI
 
 MonaBaseのAIは、汎用的なコード補完パネルだけではなく、作業中の画面に組み込まれています。
@@ -113,7 +115,7 @@ AIデバッグの根拠として利用できる、Oracleの実行ステップと
 
 ## 開発環境の準備
 
-デスクトップアプリはElectron 44を使用しています。v1.0.1からWindows x64とmacOS 13以上のApple Silicon（arm64）向け配布に対応します。Intel Mac・Linux向け配布はありません。Linux上の自動テストは継続しています。
+デスクトップアプリはElectron 44を使用しています。Windows x64、macOS 13以上のApple Silicon（arm64）、Linux x64向け配布に対応する構成です。Linuxは次回リリースから追加し、Intel Mac・Linux arm64向けは提供しません。Linux上の共通・実DBテストも継続します。
 
 Node.js 22.12以降、npm、およびDB操作を行うためのOracle・PostgreSQL・MySQLのいずれかの環境を用意してください。
 
@@ -138,11 +140,13 @@ npm run build:renderer
 ```sh
 npm run build
 npm run build:win
+# Linux x64環境で実行
+npm run build:linux
 ```
 
-これらのコマンドでデスクトップアプリの成果物を`release/`に作成します。CIはLinuxで共通テストを実行し、WindowsとmacOSで展開済みアプリをビルド・検証します。別のワークフローでは、使い捨てのPostgreSQL／Oracle／MySQL環境とElectronサイドバー操作をテストします。詳細は[テストガイド](docs/TESTING.md)をご覧ください。インストーラー作成、署名、追加のDB・バージョン検証は[リリースチェックリスト](docs/RELEASE_CHECKLIST.md)に従います。
+これらのコマンドでデスクトップアプリの成果物を`release/`に作成します。CIはLinuxで共通テストを実行し、Windows・macOS・Linuxで展開済みアプリをビルド・検証します。別のワークフローでは、使い捨てのPostgreSQL／Oracle／MySQL環境とElectronサイドバー操作をテストします。詳細は[テストガイド](docs/TESTING.md)をご覧ください。インストーラー作成、署名、追加のDB・バージョン検証は[リリースチェックリスト](docs/RELEASE_CHECKLIST.md)に従います。
 
-Windows向けにはインストーラー版とポータブル版のEXEを別々に作成します。v1.0.1からMac版も正式に提供します。Mac版はDeveloper ID署名・Apple公証済みDMGです。DMGを開き、MonaBaseをアプリケーションへ移し、DMGを取り出してから起動してください。詳細は[Mac配布手順](docs/MACOS_DISTRIBUTION.md)を参照してください。手動実行の**Prepare release**ワークフローでは、Windows x64のビルドを行い、GitHub Artifact Attestationsとチェックサムを生成して、**下書きのGitHub Release**に添付します。通常のpushだけではリリースは公開されません。バージョンタグ、公開、ダウンロード検証の手順は[リリース手順](docs/RELEASE_CHECKLIST.md#prepare-a-github-release)をご覧ください。Windows配布物はコード署名されておらず、AttestationはOSのコード署名の代わりにはなりません。Mac版はローカルで署名・公証したDMGとSHA256SUMS-mac-arm64を手動で添付します。手動Mac版にはGitHub Artifact Attestationは付与されません。
+Windows向けにはインストーラー版とポータブル版のEXEを別々に作成します。Mac版も正式に提供します。Mac版はDeveloper ID署名・Apple公証済みDMGです。DMGを開き、MonaBaseをアプリケーションへ移し、DMGを取り出してから起動してください。詳細は[Mac配布手順](docs/MACOS_DISTRIBUTION.md)を参照してください。手動実行の**Prepare release**ワークフローでは、Windows x64とLinux x64のビルドを行い、GitHub Artifact Attestationsとチェックサムを生成して、**下書きのGitHub Release**に添付します。通常のpushだけではリリースは公開されません。バージョンタグ、公開、ダウンロード検証の手順は[リリース手順](docs/RELEASE_CHECKLIST.md#prepare-a-github-release)をご覧ください。Windows配布物はコード署名されておらず、AttestationはOSのコード署名の代わりにはなりません。Mac版はローカルで署名・公証したDMGとSHA256SUMS-mac-arm64を手動で添付します。手動Mac版にはGitHub Artifact Attestationは付与されません。
 
 署名のないWindowsアプリはSmartScreenによって警告される場合があります。**続行する前に配布元とリリースファイルを確認**してください。SmartScreen全体を無効にしないでください。詳しくは[インストールガイド](https://eijiikemura.github.io/monabase/ja/guides/getting-started/)を参照してください。Microsoft Store版は、実際に公開されてから利用可能な配布方法として案内します。
 
@@ -192,3 +196,20 @@ Copyright 2026 eiji ikemura. 特に断りのない限り、このライセンス
 英語での問い合わせには、AI翻訳を使って回答する場合があります。
 
 **注意：** 公開Issue・Discussions・DMには、パスワード、APIキー、接続資格情報、非公開ソース、個人情報、機密性の高いDBデータを送らないでください。脆弱性は公開せず、非公開の報告機能を利用してください。
+
+## ベクトル検索とLinux版
+
+Oracle／PostgreSQLで、文章を意味で探すベクトル検索を利用できます。［表示］→［ベクトル検索］から、ローカルでの文章のベクトル化、チャンク管理、HNSW索引の確認、完全検索と近似検索の比較を行えます。初回だけモデルを明示的に取得し、その後は文章を外部へ送らずPC内でベクトルを生成します。既存の外部モデルのベクトルは数値のJSON配列で検索できます。
+
+| DB | ベクトル検索の最低要件 | 実機確認環境 |
+| --- | --- | --- |
+| Oracle | Oracle Database 23ai（23.4以降）、COMPATIBLE ≥ 23.4.0。HNSWにはベクトルプールと索引作成権限も必要 | Oracle AI Database Free 23.26.3.0.0 |
+| PostgreSQL | PostgreSQL 13以降＋pgvector 0.5.0以降（HNSW）。DB版に対応する拡張を接続先で有効化 | PostgreSQL 16.16＋pgvector 0.8.7 |
+
+これは技術的な最低条件で、古い組合せの実機確認済みを意味しません。運用は保守対象のDBを推奨します。Oracleの追加機能では、さらに新しいRU／COMPATIBLEが必要な場合があります。MySQLのベクトル検索は対象外です。[要件の根拠と操作方法](docs/VECTOR_SEARCH.md#requirements)をご確認ください。
+
+同じ検索プロファイルを、再開可能なバッチと認証付き検索APIでも利用できます。APIは初期停止・Bearer認証必須・専用の読み取り専用DB接続を使用し、LAN公開にはHTTPSも必要です。GUIの更新は手動Commit／Rollback、バッチは独立した接続で一定件数ごとにCommitします。
+
+Linux向けには **x64のAppImageとtar.gz** を提供します。Ubuntu 24.04をCIビルドの基準とし、Linux arm64・他のディストリビューションは未検証です。[Releases](https://github.com/eijiikemura/monabase/releases)で配布ファイルと対象環境を確認してください。AppImageは実行権限とFUSE環境が必要で、FUSEを利用できない場合はtar.gzを展開して`./monabase`を起動できます。フォルダ全体を保持してください。
+
+APIは`./monabase --vector-api`、バッチは`./monabase --vector-batch --job /absolute/job.json`で起動できます。画面を開かない場合もElectronの実行環境は必要です。画面セッションまたは管理された仮想ディスプレイと、解除済みのOS資格情報ストアを用意してください。ログアウト中のデーモン／サービスとしての動作は未検証です。`--no-sandbox`で保護を無効化する方法は案内しません。[Linux向け配布・運用手順](docs/LINUX_DISTRIBUTION.md)を参照してください。

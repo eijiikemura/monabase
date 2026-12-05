@@ -22,7 +22,7 @@ test('All authored website keys have nonempty English and Japanese translations'
 });
 test('Both locales expose the same unique routes, database capabilities and guide structure', () => {
   const en = siteContent(translator('en')), ja = siteContent(translator('ja'));
-  assert.equal(en.pages.length, 42);
+  assert.equal(en.pages.length, 43);
   assert.equal(new Set(en.pages.map(page => page.slug)).size, en.pages.length);
   assert.deepEqual(en.pages.map(page => [page.slug, page.databases]), ja.pages.map(page => [page.slug, page.databases]));
   for (const [locale, content] of [['en', en], ['ja', ja]]) for (const page of content.pages) {
@@ -32,7 +32,7 @@ test('Both locales expose the same unique routes, database capabilities and guid
     assert.ok(informational ? page.steps.length === 0 : page.steps.length >= 3);
     assert.ok(page.databases.every(database => ['oracle', 'postgresql', 'mysql'].includes(database)));
     assert.equal(page.databases.length === 0, informational || page.slug === 'video-tutorials');
-    assert.equal(Boolean(page.image), !informational && !['database-support', 'video-tutorials'].includes(page.slug), `Screenshot scope: ${locale}/${page.slug}`);
+    assert.equal(Boolean(page.image), !informational && !['database-support', 'video-tutorials', 'vector-search'].includes(page.slug), `Screenshot scope: ${locale}/${page.slug}`);
     for (const image of [...(page.image ? [page.image] : []), ...(page.sections ?? []).flatMap(section => section.image ? [section.image] : [])]) {
       const screenshot = fs.readFileSync(path.join(root, '../docs/screenshots/manual', locale, `${image}.png`));
       assert.equal(screenshot.subarray(1, 4).toString(), 'PNG');

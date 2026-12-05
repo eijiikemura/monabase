@@ -5,6 +5,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 // Keep this file self-contained: sandboxed preloads cannot load local modules.
 const invokeChannels = new Set([
+  "vector-request",
   "copy-to-clipboard",
   "get-connections",
   "save-connection",

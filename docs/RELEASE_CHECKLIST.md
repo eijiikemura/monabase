@@ -9,6 +9,8 @@ draft, not a public release. It does not run on pushes, tags or PRs. Its files a
 | --- | --- | --- |
 | Windows installer | x64 | `MonaBase-1.0.0-win-x64-Setup.exe` |
 | Windows portable | x64 | `MonaBase-1.0.0-win-x64-Portable.exe` |
+| Linux AppImage | x64 | `MonaBase-1.0.0-linux-x86_64.AppImage` |
+| Linux archive | x64 | `MonaBase-1.0.0-linux-x64.tar.gz` |
 
 1. Review and commit the release source, set `package.json` and the root package
    entry in `package-lock.json` to the same version, and push to the default branch.
@@ -20,8 +22,8 @@ draft, not a public release. It does not run on pushes, tags or PRs. Its files a
    moved, prepare a new reviewed version/tag instead. Forks and other branches
    cannot pass the workflow's initial guard.
 4. Wait for tests, OS builds, package verification, provenance generation and
-   verification to succeed. The workflow checks both Windows filenames, generates
-   `SHA256SUMS`, attests the downloads and checksum file, and attaches all three to
+   verification to succeed. The workflow checks the two Windows and two Linux filenames, generates
+   `SHA256SUMS`, attests the downloads and checksum file, and attaches all five to
    the draft. It rechecks the tag's commit before creating the draft.
 5. Open **Releases**, review the draft, replace its notes, download and test the
    files on the target systems using the manual checks below. Mark prereleases
@@ -36,7 +38,7 @@ Windows installers allow a per-user installation and a destination choice. The
 portable EXE runs without an installer; some connection data and credentials still
 use OS storage as described below. Locally, `npm run build:win` creates both EXEs;
 From v1.0.1, macOS 13+ on Apple Silicon is supported through a separately
-signed and notarized DMG; Linux and Intel Mac distributions are not provided.
+signed and notarized DMG; Linux x64 AppImage/tar.gz are also built on native Linux runners; Intel Mac and Linux arm64 distributions are not provided.
 `npm run build` also targets Windows. A separate, manual `build:mac` command is
 available for Developer ID signing; see [macOS distribution](MACOS_DISTRIBUTION.md).
 It is not part of this release workflow. Build on the corresponding OS
@@ -83,7 +85,7 @@ globally or mistake successful archive/fuse checks for a first-download launch t
 ## Automated checks
 
 The CI workflow runs `npm run check` and builds the renderer on Linux. Separate
-jobs on Windows and macOS run tests, build an unpacked desktop application with
+jobs on Windows, macOS and Linux run tests, build an unpacked desktop application with
 no trusted publisher signature, and run the package verifier.
 Mac CI uses ad-hoc signing for bundle integrity; it does not create a downloadable DMG. The integration workflow keeps
 its PostgreSQL, Oracle and Electron UI tests on Linux. These jobs do not publish releases.
@@ -533,3 +535,5 @@ Do not replace artifacts or move tags of an already published release.
 ## Release-note language
 
 GitHub Release descriptions, summaries of changes, known issues and download guidance are written in Japanese first, followed by an English translation. The Prepare release workflow creates a bilingual draft template; replace or expand it with the actual changes and validation for that version before publication. Commit messages remain English. This policy applies to newly prepared releases and does not rewrite existing published releases. Source/website updates alone do not create a version tag or distribute a new app build.
+
+Linux package prerequisites, native build commands and runtime smoke tests are documented in [Linux distribution](LINUX_DISTRIBUTION.md). Keep the OS sandbox and secure credential storage enabled.

@@ -32,6 +32,11 @@ function traceTableSection(table: { title: string; description: string; headers:
 export function siteContent(t: Translate) {
   return {
     ui: {
+      vector_title: t("vector_title"),
+      vector_intro: t("vector_summary"),
+      vector_local_title: t("vector_local_title"), vector_local_body: t("vector_local_body"),
+      vector_search_title: t("vector_search_title"), vector_search_body: t("vector_search_body"),
+      vector_batch_title: t("vector_batch_title"), vector_batch_body: t("vector_batch_body"),
       validation_title: t("validation_section_title"),
       validation_intro: t("validation_section_intro"),
 
@@ -167,6 +172,7 @@ export function siteContent(t: Translate) {
               [t("getting_started_detail_1_2_1"), t("getting_started_detail_1_2_2"), t("getting_started_detail_1_2_3")],
               [t("getting_started_detail_1_3_1"), t("getting_started_detail_1_3_2"), t("getting_started_detail_1_3_3")],
               [t("getting_started_detail_1_mac_1"), t("getting_started_detail_1_mac_2"), t("getting_started_detail_1_mac_3")],
+              [t("linux_install_title"), t("linux_install_usage"), t("linux_install_effect")],
               [t("getting_started_detail_1_4_1"), t("getting_started_detail_1_4_2"), t("getting_started_detail_1_4_3")],
               [t("getting_started_detail_1_5_1"), t("getting_started_detail_1_5_2"), t("getting_started_detail_1_5_3")],
               [t("getting_started_detail_1_6_1"), t("getting_started_detail_1_6_2"), t("getting_started_detail_1_6_3")],
@@ -249,6 +255,23 @@ export function siteContent(t: Translate) {
           ],
         }],
         note: t("database_support_note"),
+        sections: [{title:t("vector_requirements_title"),body:t("vector_oracle_min")+"\n\n"+t("vector_pg_min")+"\n\n"+t("vector_source_refs")+"\n\n"+t("vector_verified_column")+": Oracle 23.26.3.0.0 / PostgreSQL 16.16 + pgvector 0.8.7."}],
+      },
+      {
+        slug: "vector-search", group: "work", databases: ["oracle", "postgresql"],
+        title: t("vector_title"), summary: t("vector_summary"), intro: t("vector_intro"),
+        steps: [t("vector_step_1"), t("vector_step_2"), t("vector_step_3"), t("vector_step_4")],
+        note: t("vector_linux_note"),
+        tables: [{title:t("vector_requirements_title"),description:t("vector_requirements_description"),
+          headers:[t("database_support_db"),t("vector_requirement_column"),t("vector_verified_column")],rows:[
+            ["Oracle",t("vector_oracle_min"),"Oracle AI Database Free 23.26.3.0.0"],
+            ["PostgreSQL",t("vector_pg_min"),"PostgreSQL 16.16 / pgvector 0.8.7"]]}],
+        sections: [{title:t("vector_sources_title"),body:t("vector_source_refs")},
+          {title:t("vector_local_title"),body:t("vector_local_body")},
+          {title:t("vector_collection_title"),body:t("vector_collection_body")},
+          {title:t("vector_search_title"),body:t("vector_search_body")},
+          {title:t("vector_batch_title"),body:t("vector_batch_body")},
+          {title:t("vector_ai_title"),body:t("vector_ai_body")}],
       },
       {
         slug: "video-tutorials",
@@ -2041,6 +2064,7 @@ export function siteContent(t: Translate) {
           { title: t("site_ai_tuning_title"), body: t("site_ai_tuning_body") },
           { title: t("site_ai_data_title"), body: t("site_ai_data_body") },
           { title: t("site_ai_regression_title"), body: t("ai_regression_workflow_body") },
+          { title: t("vector_ai_title"), body: t("vector_ai_body") },
           { title: t("site_ai_boundary_title"), body: t("site_ai_boundary_body") },
           { title: t("site_ai_provider_title"), body: t("site_ai_provider_body") },
         ],
@@ -2560,6 +2584,7 @@ export function siteContent(t: Translate) {
         sections: [
           { title: t("settings_apply_title"), body: t("settings_apply_body") },
           { title: t("settings_provider_title"), body: t("settings_provider_body") },
+          { title: t("vector_title"), body: t("vector_settings_guide_body") },
         ],
         note: t("settings_note"),
       },

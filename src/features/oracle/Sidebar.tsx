@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+import VectorSidebar from '@/features/vector/VectorSidebar';
 
 import { navigateSidebar, sidebarObjectKey } from '@/features/objects/sidebarNavigation';
 import { SidebarCategoryStatus } from '@/features/objects/SidebarCategoryStatus';
@@ -334,6 +335,7 @@ export default function Sidebar({
 
                   <Collapse in={isSidebarOpen && isSchemaOpen} timeout="auto" unmountOnExit>
                     <List component="div" disablePadding dense>
+                      <VectorSidebar schema={schema}/>
                       {logic.OBJECT_TYPES.map(type => {
                         const typeKey = qualifiedObjectName({ schema: schema, objectName: type });
                         const isTypeOpen = logic.expandedTypes.includes(typeKey);

@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+# CPU inference uses bundled ONNX libraries; do not download optional CUDA binaries.
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
 jobs:
   mysql:
     strategy:
@@ -199,3 +203,27 @@ jobs:
           sudo chown root:root "$sandbox"
           sudo chmod 4755 "$sandbox"
       - run: xvfb-run -a --server-args="-screen 0 2560x1440x24" npm run test:ui
+
+  vector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Prepare isolated native vector databases
+        run: npm run prepare:vector
+        env:
+          MONABASE_VECTOR_DISPOSABLE: '1'
+      - name: Test native vector transactions, indexes and batch checkpoints
+        run: npm run test:vector
+        env:
+          MONABASE_VECTOR_DISPOSABLE: '1'
+      - name: Stop only the disposable vector services
+        if: always()
+        run: docker compose -f tests/fixtures/vector/compose.yml down

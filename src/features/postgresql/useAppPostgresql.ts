@@ -25,7 +25,7 @@ import { ipcRenderer, subscribeTransactionState, resetGlobalLoading } from '@/sh
 
 export interface TabInfo {
   id: number;
-  type: 'sql' | 'table' | 'create-table' | 'view' | 'sequence' | 'create-sequence' | 'stored' | 'create-stored' | 'package' | 'trigger' | 'create-trigger' | 'dblink' | 'create-dblink' | 'synonym' | 'create-synonym' | 'mview' | 'create-mview' | 'mview-log' | 'create-mview-log' | 'index' | 'create-index' | 'constraint' | 'create-constraint' | 'type' | 'object-privilege' | 'user-role' | 'directory' | 'tablespace' | 'session' | 'lock' | 'builder' | 'data-generator' | 'pdb-manager' | 'bi' | 'schema-manager' | 'er-diagram';
+  type: 'sql' | 'table' | 'create-table' | 'view' | 'sequence' | 'create-sequence' | 'stored' | 'create-stored' | 'package' | 'trigger' | 'create-trigger' | 'dblink' | 'create-dblink' | 'synonym' | 'create-synonym' | 'mview' | 'create-mview' | 'mview-log' | 'create-mview-log' | 'index' | 'create-index' | 'constraint' | 'create-constraint' | 'type' | 'object-privilege' | 'user-role' | 'directory' | 'tablespace' | 'session' | 'lock' | 'builder' | 'data-generator' | 'pdb-manager' | 'bi' | 'schema-manager' | 'er-diagram' | 'vector';
   title: string;
   initialSql: string;
   objectIdentity?: ObjectIdentity;
@@ -342,7 +342,7 @@ export const useAppPostgresql = (config: ConnectionConfig, settings: AppSettings
       ? triggerIdentity ?? routineIdentity ?? parseObjectIdentity(fullObjectName) : undefined;
     if (objectIdentity && !routineIdentity && !triggerIdentity) fullObjectName = qualifiedObjectName(objectIdentity);
     openTab((prevTabs, nextId) => {
-      if (['object-privilege', 'user-role', 'directory', 'tablespace', 'session', 'lock', 'builder', 'data-generator', 'pdb-manager', 'bi', 'schema-manager', 'er-diagram'].includes(type)) {
+      if (['object-privilege', 'user-role', 'directory', 'tablespace', 'session', 'lock', 'builder', 'data-generator', 'pdb-manager', 'bi', 'schema-manager', 'er-diagram', 'vector'].includes(type)) {
         const existingTab = prevTabs.find(t => t.type === type);
         if (existingTab) {
           return { existingId: existingTab.id };
@@ -472,6 +472,8 @@ export const useAppPostgresql = (config: ConnectionConfig, settings: AppSettings
       } else if (type === 'schema-manager') {
         defaultSql = ``;
         title = t("dba_schema_management");
+      } else if (type === 'vector') {
+        title = t('vector_search');
       } else if (type === 'er-diagram') {
         defaultSql = ``;
         title = t("er_diagram_viewer");

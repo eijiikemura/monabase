@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+import {clearVectorTarget} from '@/features/vector/vectorClient';
 
 import { AiHistoryConnectionContext } from './features/ai/AiHistoryConnectionContext';
 import NotificationHost from '@/components/feedback/NotificationHost';
@@ -121,6 +122,7 @@ export default function App() {
   const handleLoginSuccess = async (loginConfig: ConnectionConfig, loadedSchemas: string[]) => {
     const revision = ++connectionRevision.current;
     setDbInfo('');
+    clearVectorTarget();
     setConfig(loginConfig);
 
     const schemasToSet = [...loadedSchemas];
@@ -153,6 +155,7 @@ export default function App() {
       } catch {
         notify(t('disconnect_cleanup_failed_retry'));
       } finally {
+        clearVectorTarget();
         setView('login');
         setSchemas([]);
         setConfig({ dbType: 'oracle', user: '' });

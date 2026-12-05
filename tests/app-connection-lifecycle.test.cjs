@@ -16,6 +16,7 @@ function fixture(info, options = {}) {
   const react = { ...hook.react, lazy: () => 'Workspace', Suspense: 'Suspense', createElement: (type, props, ...children) => ({ type, props: props || {}, children }) };
   const i18n = { language: 'en', changeLanguage() {} };
   const App = loadTypeScript('src/App.tsx', {
+    '@/features/vector/vectorClient': {clearVectorTarget() {}},
     './features/ai/AiHistoryConnectionContext': { AiHistoryConnectionContext: { Provider: 'HistoryScopeProvider' } },
     react, 'react-i18next': { useTranslation: () => ({ t: key => key, i18n }) },
     '@mui/material': new Proxy({}, { get: (_target, name) => name }),

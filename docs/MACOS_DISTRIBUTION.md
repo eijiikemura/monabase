@@ -2,7 +2,7 @@
 
 macOS 13+ on Apple Silicon (arm64) is officially supported from v1.0.1.
 This is a **manual Apple Silicon (arm64) DMG workflow**, separate from the
-Windows-only GitHub release workflow. It does not publish or upload to GitHub.
+Windows/Linux GitHub release workflow. It does not publish or upload to GitHub.
 Use the locked electron-builder 26 settings; v27 uses a different signing schema.
 
 ## Prerequisites and signing

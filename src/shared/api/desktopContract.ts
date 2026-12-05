@@ -1,5 +1,6 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
+import type { VectorRequest, VectorResponseValue } from '@/shared/types/vectorTypes';
 import type {MysqlDatabaseSnapshot,MysqlDatabaseDetail} from '@/shared/types/mysqlDatabaseTypes';
 import type { MysqlTablespaceSnapshot, MysqlTablespaceTarget, MysqlTablespaceDetail } from '@/shared/types/mysqlTablespaceTypes';
 
@@ -259,6 +260,7 @@ export interface DesktopRequests {
   'get-mysql-trigger': Request<[request: { schema: string; name: string }], Response<{ trigger: MysqlTriggerInfo }>>;
   'mutate-mysql-trigger': Request<[request: MysqlTriggerMutation], Response<MysqlTriggerMutationResult> & TransactionState>;
   'get-db-info': Request<[], Response<{ info: string }>>;
+  'vector-request': Request<[request:VectorRequest], Response<{value:VectorResponseValue}>>;
   'get-oracle-dblink': Request<[request: DbLinkIdentity], Response<DbLinkRead & { errorCode?: string }>>;
   'save-oracle-dblink': Request<[request: DbLinkSave], Response<DbLinkRead & TransactionState & { phase?: DbLinkPhase; errorCode?: string }>>;
   'test-oracle-dblink': Request<[request: DbLinkIdentity & { expected: string }], Response<{ elapsedMs: number; errorCode?: string }>>;

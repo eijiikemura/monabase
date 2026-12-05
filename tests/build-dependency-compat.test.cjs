@@ -77,7 +77,7 @@ test('Legacy callback glob and patched promise glob traverse the same selected f
   const rimrafRequire = createRequire(createRequire(require.resolve('quick-temp')).resolve('rimraf'));
   const modernGlob = rimrafRequire('glob');
   const expected = ['main.js', 'nested/helper.js'];
-  // glob v7 uses slashes; newer glob uses native Windows separators by default.
+  // Normalize platform separators when comparing both supported API styles.
   const normalizedFiles = files => files.map(file => file.replaceAll('\\', '/')).sort();
   assert.deepEqual(normalizedFiles(await promisify(legacyGlob)('**/*.js', { cwd: source })), expected);
   assert.deepEqual(normalizedFiles(legacyGlob.sync('**/*.js', { cwd: source })), expected);
@@ -86,6 +86,33 @@ test('Legacy callback glob and patched promise glob traverse the same selected f
   const controller = new AbortController();
   controller.abort();
   await assert.rejects(modernGlob.glob('**/*', { cwd: source, signal: controller.signal }), { name: 'AbortError' });
+});
+
+test('Patched glob preserves absolute ignore exclusions across callback and sync APIs', async t => {
+  const { source } = fixture(t);
+  const glob = require('glob');
+  const ignored = path.join(source, 'nested').replaceAll('\\', '/') + '/**';
+  const pattern = source.replaceAll('\\', '/') + '/**/*.{js,txt}';
+  const options = { nodir: true, dot: true, ignore: [ignored] };
+  const expected = ['.hidden.js', 'main.js'];
+  const names = files => files.map(file => path.basename(file)).sort();
+  assert.deepEqual(names(await promisify(glob.glob)(pattern, options)), expected);
+  assert.deepEqual(names(glob.sync(pattern, options)), expected);
+  assert.deepEqual(names(await promisify(glob)(path.join(source, '**', '*.js'), { nodir: true, dot: true, ignore: [ignored] })), expected);
+  assert.equal(glob.hasMagic('**/*.js'), true);
+  assert.equal(glob.hasMagic('main.js'), false);
+  await assert.rejects(promisify(glob)(null), TypeError);
+});
+
+test('Legacy rimraf callback and sync removal retain unrelated files', async t => {
+  const { source } = fixture(t);
+  const rimraf = require('rimraf');
+  await promisify(rimraf)(path.join(source, 'nested', '*.txt'));
+  assert.equal(fs.existsSync(path.join(source, 'nested', 'ignored.txt')), false);
+  assert.equal(fs.existsSync(path.join(source, 'nested', 'helper.js')), true);
+  rimraf.sync(path.join(source, 'nested', '*.js'));
+  assert.equal(fs.existsSync(path.join(source, 'nested', 'helper.js')), false);
+  assert.equal(fs.existsSync(path.join(source, 'main.js')), true);
 });
 
 test('ASAR packing and directory comparison preserve matching and unpacked files', async t => {

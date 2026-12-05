@@ -39,10 +39,15 @@ async function verify(archive) {
     'electron/services/credentialFiles.js', 'electron/services/sqlPrivacy.js', 'electron/services/aiErrors.js', 'electron/services/boundedFiles.js', 'electron/ai/requestLimits.js', 'electron/services/filePermissions.js', 'electron/services/networkPolicy.js', 'electron/services/gitSecurity.js', 'electron/services/gitClient.js', 'electron/postgres/tlsOptions.js',
     'electron/services/traceStore.js', 'electron/postgres/sqlText.js',
     'electron/services/traceFiles.js', 'electron/services/workspacePaths.js', 'electron/services/gitSourceNames.js',
+    'electron/vector/modelWorker.cjs', 'electron/vector/modelHost.js', 'electron/vector/runtime.js', 'electron/vector/controller.js', 'electron/ipc/vector.js',
+    'node_modules/@huggingface/transformers/package.json', 'node_modules/onnxruntime-node/package.json',
     'electron/services/storagePaths.js', 'electron/i18n.js', 'src/locales/en.json', 'src/locales/ja.json', 'src/assets/icon.png']) {
     assert.ok(files.includes(required), `Missing packaged file: ${required}`);
   }
   assert.ok(files.some(file => /^dist\/assets\/.+\.js$/.test(file)), 'Renderer assets are missing.');
+  const vectorBindings=files.filter(file=>/^node_modules\/onnxruntime-node\/bin\//.test(file)&&file.endsWith('onnxruntime_binding.node'));
+  assert.ok(vectorBindings.length,'The native vector runtime is missing.');
+  assert.ok(vectorBindings.every(file=>asar.statFile(archive,path.normalize(file)).unpacked),'Native vector libraries must be unpacked.');
   for (const file of files) {
     assert.ok(!/^(?:local|git|trace|ai|tests|scripts)(?:\/|$)/.test(file) && !['AGENTS.md', 'settings.json'].includes(file),
       `Local-only data was packaged: ${file}`);

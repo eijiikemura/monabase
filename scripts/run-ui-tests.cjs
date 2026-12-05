@@ -40,6 +40,7 @@ async function runDevelopmentWorkspace() {
     await run('ipc-security.cjs');
     await run('settings.cjs');
     await run('quality.cjs');
+    await run('vector.cjs');
     await run('sidebar.cjs');
     await run('mysql.cjs');
   }

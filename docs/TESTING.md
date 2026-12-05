@@ -2500,3 +2500,38 @@ The `tar` and `minimatch` local compatibility packages under `scripts/` must be 
 ## MySQL 8.4 and 9.x compatibility
 
 The MySQL integration job is a two-version matrix. `tests/helpers/mysqlTestConfig.cjs` selects only pinned 8.4 (127.0.0.1:13306) or 9.7 (127.0.0.1:13307) disposable fixtures via MONABASE_MYSQL_TEST_VERSION. Existing 8.4 tests remain the default. Set `MONABASE_MYSQL_TEST_VERSION=9.7` alongside the existing explicit disposable opt-ins to run the same real-DB and Electron suites on 9.7. The separate DB-management sandbox uses the selected image but owns a random loopback port and container. See [MySQL verification](MYSQL.md#mysql-9-verification). Tests verify version detection, caching_sha2_password, the main-session JSON-plan format override without global changes, transaction/precision/security invariants, metadata, Git/AI review and niche routine/trigger traces. Paid AI remains simulated unless separately authorized.
+
+## Vector search tests
+
+Ordinary `npm run check` adds validation, SQL binding, CSV/JSON parsing, secure API settings, real loopback HTTP authentication/limits/deadlines, lazy worker cancellation and SQL-session reservations. It needs loopback listening permission, but no model, DB or paid API. `npm run test:ui` includes `tests/e2e/vector.cjs` for both languages and Oracle/PostgreSQL with simulated IPC. The production feature does not install database extensions or configure memory.
+
+An isolated fixture, separate from ordinary local DB tests, provides PostgreSQL 16 + pgvector 0.8.7 on **15432** and Oracle Free 23.26.3 on **1522**:
+
+```sh
+MONABASE_VECTOR_DISPOSABLE=1 npm run prepare:vector
+MONABASE_VECTOR_DISPOSABLE=1 npm run test:vector
+```
+
+The prepare command starts only `tests/fixtures/vector/compose.yml`, verifies the Oracle container's Compose project/service labels, and restarts only that disposable Oracle service after setting its 128 MiB vector pool in the server parameter file. It then enables that pool in FREEPDB1. It does not touch the normal 1521 / 5432 / 13306 / 13307 services or grant privileges in them. The fixture's `test/test` account is disposable and loopback-only. Do not use this preparation command against a business database.
+
+Native assertions cover metadata, exact/approximate search, HNSW creation, filters, dimension rejection, preservation of pending GUI data, SAVEPOINT failure isolation, managed chunk creation, one-use DDL previews, changed source rejection, manual Rollback, committed batch checkpoints, unchanged-content skipping, resumability and refusal of uncertain commit outcomes. Each run uses random `MBT_` names and removes its own objects on success/failure.
+
+To additionally exercise the real CPU model, first prepare it explicitly from the app, then run the separate cache-only suite:
+
+```sh
+MONABASE_VECTOR_DISPOSABLE=1 \
+MONABASE_VECTOR_MODEL_CACHE=/absolute/path/to/prepared/models \
+node --test --test-concurrency=1 tests/vector-model/*.test.cjs
+```
+
+This refuses a missing model-cache setting and never downloads a model. It generates real multilingual embeddings, writes them through batch processing, and searches English Git documentation with a Japanese question in both DBs. The runtime/library test must also be repeated from a packaged app on each target OS; development inference alone does not cover Electron's utility-process or native-library packaging. No paid AI test is part of these commands.
+
+Stop only the vector fixtures when finished:
+
+```sh
+docker compose -f tests/fixtures/vector/compose.yml down
+```
+
+Do not add `--volumes` or reset other Docker data as part of normal testing. Report permissions/connection/model failures as failures, not skipped successes.
+
+`tests/e2e/vector-runtime.cjs` additionally exercises the actual Electron headless runtime, saved-connection factory, worker, batch/API controllers and native DB with a prepared cache. Set the same two model-test variables, choose `MONABASE_VECTOR_RUNTIME_DB=oracle|postgresql` and `MONABASE_VECTOR_RUNTIME_MODE=batch|api`, then run `npx electron tests/e2e/vector-runtime.cjs`. It asserts that no BrowserWindow is created. Its temporary credential-vault substitute intentionally avoids personal keychain access; actual OS encryption is covered independently. API mode verifies long-text truncation and read-only execution, and both modes clean their generated tables/settings. This optional test is excluded from normal `test:ui`.

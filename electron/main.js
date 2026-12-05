@@ -4,6 +4,10 @@
 const startupEntryTime = require('node:perf_hooks').performance.now();
 const startup = require('./startupDiagnostics').createStartupDiagnostics({ started: startupEntryTime });
 startup.mark('main:entry');
+const vectorMode=require('./vector/mode').parseMode(process.argv);
+if(vectorMode.mode!=='gui'){
+  require('./vector/runtime').run(vectorMode).catch(()=>{console.error('Vector runtime startup failed.');require('electron').app.exit(1);});
+}else {
 startup.mark('imports:i18n:begin');
 const { t, setLanguage } = require('./i18n');
 startup.mark('imports:i18n:end');
@@ -202,6 +206,23 @@ registerAiHandlers({ state, ipcMain, app, BrowserWindow, aiSettingsStore, AI_CON
 registerGitHandlers({ ipcMain, gitDirectory: paths.gitDirectory, t });
 registerErHandlers({ getValidatedSettings: settingsStore.load, ipcMain, gitDirectory: paths.gitDirectory, t });
 registerFileHandlers({ getValidatedSettings: settingsStore.load, ipcMain, clipboard, dialog, getWindow: () => mainWindow, HISTORY_FILE, t });
-registerDatabaseHandlers({ getValidatedSettings: settingsStore.load, ipcMain, state, t, createSshHostVerifier });
+let vectorController;
+const getVectorController=()=>{
+  if(!vectorController){
+    const {createVectorController,clientFactory}=require('./vector/controller');
+    const {utilityProcess}=require('electron');
+    const headlessVerifier=createSshHostKeyVerifier({file:path.join(app.getPath('userData'),'ssh-host-keys.json'),t,confirm:async()=>false,notify:async()=>{}});
+    vectorController=createVectorController({directory:path.join(app.getPath('userData'),'vector'),vault:credentialVault,
+      fork:file=>utilityProcess.fork(file,[],{stdio:'pipe',serviceName:'MonaBase Vector'}),
+      getConnection:()=>({client:state.client,dbType:state.type==='postgres'?'postgresql':state.type,connectionName:state.client?.lastConfig?.name||state.client?.lastConfig?.database||state.client?.lastConfig?.user}),
+      createClient:clientFactory({connections:connectionStore,createSshHostVerifier:headlessVerifier})});
+  }
+  return vectorController;
+};
+let vectorShutdown=false;
+app.on('will-quit',event=>{if(vectorController&&!vectorShutdown){event.preventDefault();vectorShutdown=true;const timer=setTimeout(()=>app.exit(1),10000);void vectorController.shutdown().finally(()=>{clearTimeout(timer);app.exit(0);});}});
+registerDatabaseHandlers({ getValidatedSettings: settingsStore.load, ipcMain, state, t, createSshHostVerifier, getVectorController });
 
 startup.mark('main:handlers-registered');
+
+}
