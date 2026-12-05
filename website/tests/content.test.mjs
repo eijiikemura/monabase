@@ -32,7 +32,7 @@ test('Both locales expose the same unique routes, database capabilities and guid
     assert.ok(informational ? page.steps.length === 0 : page.steps.length >= 3);
     assert.ok(page.databases.every(database => ['oracle', 'postgresql', 'mysql'].includes(database)));
     assert.equal(page.databases.length === 0, informational || page.slug === 'video-tutorials');
-    assert.equal(Boolean(page.image), !informational && !['database-support', 'video-tutorials', 'vector-search'].includes(page.slug), `Screenshot scope: ${locale}/${page.slug}`);
+    assert.equal(Boolean(page.image), !informational && !['database-support', 'video-tutorials'].includes(page.slug), `Screenshot scope: ${locale}/${page.slug}`);
     for (const image of [...(page.image ? [page.image] : []), ...(page.sections ?? []).flatMap(section => section.image ? [section.image] : [])]) {
       const screenshot = fs.readFileSync(path.join(root, '../docs/screenshots/manual', locale, `${image}.png`));
       assert.equal(screenshot.subarray(1, 4).toString(), 'PNG');
@@ -69,7 +69,7 @@ test('Website dependencies stay independent of the desktop app and use their own
 test('Every guide has distinct English and Japanese captures rather than a reused English image', () => {
   const pages = siteContent(translator('en')).pages;
   const images = new Set(pages.flatMap(page => [...(page.image ? [page.image] : []), ...(page.sections ?? []).flatMap(section => section.image ? [section.image] : [])]));
-  assert.equal(images.size, 38);
+  assert.equal(images.size, 43);
   for (const image of images) {
     const screenshot = locale => fs.readFileSync(path.join(root, '../docs/screenshots/manual', locale, `${image}.png`));
     assert.notDeepEqual(screenshot('en'), screenshot('ja'), `Both locales reuse the same screenshot: ${image}`);
@@ -175,8 +175,8 @@ test('The standalone sitemap contains separate canonical URLs for both languages
   assert.deepEqual(actual.sort(), expected.sort());
 });
 
-test('Video tutorials use the official channel and localized guide without implying database coverage', () => {
-  assert.equal(SITE.youtube, 'https://www.youtube.com/channel/UC8rzI4OrnXZd2-2WmCj0vkg');
+test('Video tutorials use the official playlist and localized guide without implying database coverage', () => {
+  assert.equal(SITE.youtube, 'https://www.youtube.com/playlist?list=PLfKpKSE9qIoQ');
   for (const locale of ['en', 'ja']) {
     const content = siteContent(translator(locale));
     const page = content.pages.find(page => page.slug === 'video-tutorials');
@@ -185,7 +185,7 @@ test('Video tutorials use the official channel and localized guide without imply
     assert.ok(!page.image);
     assert.ok(page.intro.includes(SITE.youtube));
     assert.ok(!page.intro.includes('{{youtubeUrl}}'));
-    assert.equal(page.tables[0].rows.length, 5);
+    assert.equal(page.tables[0].rows.length, 11);
     assert.ok(content.ui.videos_title && content.ui.videos_body && content.ui.videos_channel && content.ui.videos_guide);
   }
 });
@@ -217,5 +217,14 @@ test('Data validation guides and landing links describe implemented scope in bot
     assert.match(content.pages.find(item => item.slug === 'sql').intro, /\.\.\/result-comparison\//);
     for (const slug of ['stored-programs', 'packages']) assert.match(content.pages.find(item => item.slug === slug).intro, /\.\.\/stored-regression\//);
     assert.match(content.pages.find(item => item.slug === 'data-generator').intro, /\.\.\/data-masking\//);
+  }
+});
+
+
+test('Vector guides illustrate the localized configuration, generation, search, batch and API workflow', () => {
+  for (const locale of ['en', 'ja']) {
+    const page = siteContent(translator(locale)).pages.find(page => page.slug === 'vector-search');
+    assert.equal(page.image, 'vector-profile');
+    assert.deepEqual(page.sections.flatMap(section => section.image ? [section.image] : []), ['vector-generation','vector-search','vector-jobs','vector-api']);
   }
 });

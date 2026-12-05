@@ -88,7 +88,7 @@ for (const locale of ['en', 'ja']) {
     }
     assert.ok(html.includes(`href="${sitePath(locale, 'guides/video-tutorials')}"`), `Missing video tutorial navigation: ${pathname}`);
     if (!slug || slug === 'guides/video-tutorials') {
-      assert.ok(html.includes(`href="${SITE.youtube}"`), `Missing official YouTube channel: ${pathname}`);
+      assert.ok(html.includes(`href="${SITE.youtube}"`), `Missing official YouTube playlist: ${pathname}`);
       assert.ok(!html.includes('youtube.com/embed/'), `Tutorial guide must link without embedding a player: ${pathname}`);
     }
     if (!slug) assert.ok(html.includes('id="video-tutorial-title"'), `Missing landing video section: ${pathname}`);

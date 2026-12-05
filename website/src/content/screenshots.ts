@@ -2,6 +2,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
 
+import enVectorProfile from '../../../docs/screenshots/manual/en/vector-profile.png';
+import enVectorGeneration from '../../../docs/screenshots/manual/en/vector-generation.png';
+import enVectorSearch from '../../../docs/screenshots/manual/en/vector-search.png';
+import enVectorJobs from '../../../docs/screenshots/manual/en/vector-jobs.png';
+import enVectorApi from '../../../docs/screenshots/manual/en/vector-api.png';
+import jaVectorProfile from '../../../docs/screenshots/manual/ja/vector-profile.png';
+import jaVectorGeneration from '../../../docs/screenshots/manual/ja/vector-generation.png';
+import jaVectorSearch from '../../../docs/screenshots/manual/ja/vector-search.png';
+import jaVectorJobs from '../../../docs/screenshots/manual/ja/vector-jobs.png';
+import jaVectorApi from '../../../docs/screenshots/manual/ja/vector-api.png';
+
 import enGitFeature from '../../../docs/screenshots/git-source-history.png';
 import jaGitFeature from '../../../docs/screenshots/git-source-history-ja.png';
 
@@ -89,6 +100,12 @@ import jaWorkspace from '../../../docs/screenshots/manual/ja/workspace.png';
 
 export const screenshots: Record<Locale, Record<string, ImageMetadata>> = {
   en: {
+    'vector-profile': enVectorProfile,
+    'vector-generation': enVectorGeneration,
+    'vector-search': enVectorSearch,
+    'vector-jobs': enVectorJobs,
+    'vector-api': enVectorApi,
+
     'data-masking': enDataMasking,
     'result-comparison': enResultComparison,
     'stored-regression': enStoredRegression,
@@ -131,6 +148,12 @@ export const screenshots: Record<Locale, Record<string, ImageMetadata>> = {
     'workspace': enWorkspace,
   },
   ja: {
+    'vector-profile': jaVectorProfile,
+    'vector-generation': jaVectorGeneration,
+    'vector-search': jaVectorSearch,
+    'vector-jobs': jaVectorJobs,
+    'vector-api': jaVectorApi,
+
     'data-masking': jaDataMasking,
     'result-comparison': jaResultComparison,
     'stored-regression': jaStoredRegression,

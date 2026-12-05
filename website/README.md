@@ -248,7 +248,7 @@ The Session, Lock, Object Privilege, User/Role and Tablespace administration gui
 
 `src/pages/sitemap.xml.ts` builds `/monabase/sitemap.xml` as a simple UTF-8 XML urlset. It lists the English and Japanese landing/guide URLs directly, without a sitemap index, child sitemap or extension namespaces. The route list comes from the content model, so new guides are included automatically. The Starlight-generated sitemap-index.xml and sitemap-0.xml remain available for existing registrations. Submit the standalone URL in Search Console to test this simpler format; a valid XML file does not itself prove that Google can fetch it. Tests and built-site verification check the exact route set, duplicates and XML shape.
 
-The start group contains `guides/video-tutorials/` with the official MonaBase YouTube channel, topic descriptions and advice on matching the video’s database/version. The landing page includes a localized tutorial card and YouTube icon link. The channel is configured once in `src/config.ts` as `SITE.youtube`; no player is embedded.
+The start group contains `guides/video-tutorials/` with the official MonaBase tutorial playlist, topic descriptions and advice on matching the video’s database/version. The landing page includes a localized tutorial card and YouTube icon link. The playlist is configured once in `src/config.ts` as `SITE.youtube`; no player is embedded.
 
 ## Temporary security audit exception
 
@@ -272,3 +272,9 @@ When changing an image, use a new versioned filename and update its generator, `
 The localized landing cards and Source & workflows group link to `guides/data-masking/`, `guides/result-comparison/` and `guides/stored-regression/`. Keep their three-database badges, control/settings tables, localized real UI captures and related links from SQL, stored programs, packages and data generation. Document the actual boundaries: masking exports a copy as JSON, comparison covers fetched rows, and regression suites run explicitly without automatic Commit/Rollback. The six new captures were made on 2026-11-26 with an isolated production renderer, fictional data and simulated IPC; they are not evidence of live database execution or AI responses.
 
 The landing page, Getting started, Database support and Vector search guide cover Linux x64 AppImage/tar.gz, local embeddings, index validation and authenticated batch/API operation. Technical DB prerequisites are separate from verified versions. No-window Electron operation still requires a display/session and secure credential store.
+
+### Vector workflow captures (2026-12-06)
+
+Five new PNGs per locale illustrate configuration, generation preview, search results, batch processing and stopped API settings. The landing page also shows the search result. These ten captures use the real production renderer, a dedicated Oracle Free 23.26.3 test schema, fictional localized FAQ data and the prepared local model. They differ from the preceding 76 simulated-IPC captures. The API remains stopped without a key; no paid AI is used. There are 86 localized manual PNGs in total.
+
+Tutorial links use https://www.youtube.com/playlist?list=PLfKpKSE9qIoQ. The topic table includes transactions, CSV import, cross tabs, locks, masking and result comparison/regression testing. Do not freeze a video count or describe unpublished vector videos as available.
