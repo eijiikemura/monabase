@@ -275,6 +275,8 @@ The landing page, Getting started, Database support and Vector search guide cove
 
 ### Vector workflow captures (2026-12-06)
 
-Five new PNGs per locale illustrate configuration, generation preview, search results, batch processing and stopped API settings. The landing page also shows the search result. These ten captures use the real production renderer, a dedicated Oracle Free 23.26.3 test schema, fictional localized FAQ data and the prepared local model. They differ from the preceding 76 simulated-IPC captures. The API remains stopped without a key; no paid AI is used. There are 86 localized manual PNGs in total.
+Nine PNGs per locale illustrate configuration, search, generation, index/case validation, batches, model settings, stopped API settings and AI context. The landing page also shows the search result. These eighteen captures use the real production renderer, a dedicated Oracle Free 23.26.3 test schema, fictional localized FAQ data and the prepared local model. They differ from the preceding 76 simulated-IPC captures. The API remains stopped without a key; no paid AI is used. There are 94 localized manual PNGs in total.
 
 Tutorial links use https://www.youtube.com/playlist?list=PLfKpKSE9qIoQ. The topic table includes transactions, CSV import, cross tabs, locks, masking and result comparison/regression testing. Do not freeze a video count or describe unpublished vector videos as available.
+
+The vector guide documents shared controls and all eight tabs in nine operation tables with 94 rows per language. `ManualSection.tables` renders validated tables directly beneath each tab capture. Model paths are unsaved examples; AI context is shown without sending a request. Saved search cases were executed in the isolated Oracle fixture.

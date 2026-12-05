@@ -69,7 +69,7 @@ test('Website dependencies stay independent of the desktop app and use their own
 test('Every guide has distinct English and Japanese captures rather than a reused English image', () => {
   const pages = siteContent(translator('en')).pages;
   const images = new Set(pages.flatMap(page => [...(page.image ? [page.image] : []), ...(page.sections ?? []).flatMap(section => section.image ? [section.image] : [])]));
-  assert.equal(images.size, 43);
+  assert.equal(images.size, 47);
   for (const image of images) {
     const screenshot = locale => fs.readFileSync(path.join(root, '../docs/screenshots/manual', locale, `${image}.png`));
     assert.notDeepEqual(screenshot('en'), screenshot('ja'), `Both locales reuse the same screenshot: ${image}`);
@@ -221,10 +221,26 @@ test('Data validation guides and landing links describe implemented scope in bot
 });
 
 
-test('Vector guides illustrate the localized configuration, generation, search, batch and API workflow', () => {
+test('Vector guides illustrate all eight tabs in both languages', () => {
   for (const locale of ['en', 'ja']) {
     const page = siteContent(translator(locale)).pages.find(page => page.slug === 'vector-search');
     assert.equal(page.image, 'vector-profile');
-    assert.deepEqual(page.sections.flatMap(section => section.image ? [section.image] : []), ['vector-generation','vector-search','vector-jobs','vector-api']);
+    assert.deepEqual(page.sections.flatMap(section => section.image ? [section.image] : []), ['vector-search','vector-generation','vector-validation','vector-jobs','vector-model','vector-api','vector-ai','vector-ai-actions']);
+  }
+});
+
+
+test('Every vector tab has a detailed table whose rows are retained in the generated manual', () => {
+  for (const locale of ['en', 'ja']) {
+    const page = siteContent(translator(locale)).pages.find(p => p.slug === 'vector-search');
+    const detailed = page.sections.filter(section => section.tables?.length);
+    assert.equal(detailed.length,9);
+    assert.equal(detailed.reduce((n,section)=>n+section.tables[0].rows.length,0),94);
+    const generated = fs.readFileSync(path.join(root,'src/content/docs',locale==='ja'?'ja':'','guides/vector-search.mdx'),'utf8');
+    for (const section of detailed) for (const table of section.tables) {
+      assert.equal(table.headers.length,3);
+      assert.ok(generated.includes(table.title));
+      for (const row of table.rows) { assert.equal(row.length,3); assert.ok(row.every(cell=>cell.trim())); assert.ok(generated.includes(row[0].replaceAll('|','\\|'))); }
+    }
   }
 });

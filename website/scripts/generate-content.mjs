@@ -47,6 +47,7 @@ for (const locale of ['en', 'ja']) {
     const sectionContent = sections => sections.flatMap(section => [
       `## ${section.title}`, section.body,
       ...(section.image ? [`<Screenshot locale=${JSON.stringify(locale)} name=${JSON.stringify(section.image)} alt=${JSON.stringify(section.title)} caption=${JSON.stringify(ui.screenshot_note)} />`] : []),
+      ...(section.tables ?? []).flatMap(table => [`### ${table.title}`, table.description, tableMarkdown(table)]),
     ]);
     const howTo = [
       `## ${ui.how_to}`,

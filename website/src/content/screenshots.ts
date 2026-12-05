@@ -1,6 +1,15 @@
 // Copyright 2026 eiji ikemura
 // SPDX-License-Identifier: Apache-2.0
 
+import jaVectorAiActions from '../../../docs/screenshots/manual/ja/vector-ai-actions.png';
+import enVectorAiActions from '../../../docs/screenshots/manual/en/vector-ai-actions.png';
+import jaVectorAi from '../../../docs/screenshots/manual/ja/vector-ai.png';
+import jaVectorModel from '../../../docs/screenshots/manual/ja/vector-model.png';
+import jaVectorValidation from '../../../docs/screenshots/manual/ja/vector-validation.png';
+import enVectorAi from '../../../docs/screenshots/manual/en/vector-ai.png';
+import enVectorModel from '../../../docs/screenshots/manual/en/vector-model.png';
+import enVectorValidation from '../../../docs/screenshots/manual/en/vector-validation.png';
+
 
 import enVectorProfile from '../../../docs/screenshots/manual/en/vector-profile.png';
 import enVectorGeneration from '../../../docs/screenshots/manual/en/vector-generation.png';
@@ -100,6 +109,10 @@ import jaWorkspace from '../../../docs/screenshots/manual/ja/workspace.png';
 
 export const screenshots: Record<Locale, Record<string, ImageMetadata>> = {
   en: {
+    'vector-ai-actions': enVectorAiActions,
+    'vector-ai': enVectorAi,
+    'vector-model': enVectorModel,
+    'vector-validation': enVectorValidation,
     'vector-profile': enVectorProfile,
     'vector-generation': enVectorGeneration,
     'vector-search': enVectorSearch,
@@ -148,6 +161,10 @@ export const screenshots: Record<Locale, Record<string, ImageMetadata>> = {
     'workspace': enWorkspace,
   },
   ja: {
+    'vector-ai-actions': jaVectorAiActions,
+    'vector-ai': jaVectorAi,
+    'vector-model': jaVectorModel,
+    'vector-validation': jaVectorValidation,
     'vector-profile': jaVectorProfile,
     'vector-generation': jaVectorGeneration,
     'vector-search': jaVectorSearch,
