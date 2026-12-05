@@ -101,6 +101,8 @@ test('Patched glob preserves absolute ignore exclusions across callback and sync
   assert.deepEqual(names(await promisify(glob)(path.join(source, '**', '*.js'), { nodir: true, dot: true, ignore: [ignored] })), expected);
   assert.equal(glob.hasMagic('**/*.js'), true);
   assert.equal(glob.hasMagic('main.js'), false);
+  assert.equal(glob.hasMagic('C:\\temp\\nested\\*.txt', { platform: 'win32' }), true);
+  assert.equal(glob.hasMagic('C:\\temp\\nested\\file.txt', { platform: 'win32' }), false);
   await assert.rejects(promisify(glob)(null), TypeError);
 });
 

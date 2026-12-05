@@ -6,7 +6,8 @@ const upstream = require('glob-v14');
 // Only the callback, promisify, sync and hasMagic APIs used by ASAR and rimraf
 // are adapted. Traversal and ignore handling stay in the patched upstream code.
 function optionsFor(options) {
-  return { posix: true, windowsPathsNoEscape: process.platform === 'win32', ...options };
+  const platform = options?.platform || process.platform;
+  return { posix: platform !== 'win32', windowsPathsNoEscape: platform === 'win32', ...options };
 }
 
 function glob(pattern, options, callback) {
@@ -26,4 +27,8 @@ function sync(pattern, options) {
   return upstream.globSync(pattern, optionsFor(options));
 }
 
-module.exports = Object.assign(glob, upstream, { glob, sync, globSync: sync });
+function hasMagic(pattern, options) {
+  return upstream.hasMagic(pattern, optionsFor(options));
+}
+
+module.exports = Object.assign(glob, upstream, { glob, sync, globSync: sync, hasMagic });
