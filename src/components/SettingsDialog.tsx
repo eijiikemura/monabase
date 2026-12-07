@@ -33,7 +33,6 @@ export default function SettingsDialog(props: SettingsDialogProps) {
             <Tab disabled={props.isSaving} label={t('ai_settings_tab')} />
             <Tab disabled={props.isSaving} label={t('files_settings_tab')} />
             <Tab disabled={props.isSaving} label={t('vector_model_settings')} />
-            <Tab disabled={props.isSaving} label={t('vector_api_settings')} />
           </Tabs>
         </Box>
 
@@ -266,7 +265,6 @@ export default function SettingsDialog(props: SettingsDialogProps) {
         </Box>
 
       {logic.activeTab === 5 && <VectorSettingsPanel active={props.isOpen}/>}
-        {logic.activeTab === 6 && <VectorSettingsPanel api active={props.isOpen}/>}
       </DialogContent>
       <DialogActions>
         <Button disabled={props.isSaving} onClick={logic.handleReset} color="secondary" sx={styles.resetButton}>{t("apply_default")}</Button>

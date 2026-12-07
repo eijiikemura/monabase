@@ -127,26 +127,6 @@ function vectorGuideSections(t: Translate) {
         [t("vector_detail_model_cancel_label"),t("vector_detail_model_cancel_input"),t("vector_detail_model_cancel_effect")],
         [t("vector_detail_model_apply_label"),t("vector_detail_model_apply_input"),t("vector_detail_model_apply_effect")],
       ]}],},
-    {title:t("vector_detail_api_title"),body:t("vector_detail_api_body"),image:"vector-api",tables:[{
-      title:t("vector_detail_api_table"),description:t("vector_detail_table_intro"),headers:[t("vector_detail_item"),t("vector_detail_input"),t("vector_detail_effect")],rows:[
-        [t("vector_detail_api_enabled_label"),t("vector_detail_api_enabled_input"),t("vector_detail_api_enabled_effect")],
-        [t("vector_detail_api_lan_label"),t("vector_detail_api_lan_input"),t("vector_detail_api_lan_effect")],
-        [t("vector_detail_api_host_label"),t("vector_detail_api_host_input"),t("vector_detail_api_host_effect")],
-        [t("vector_detail_api_port_label"),t("vector_detail_api_port_input"),t("vector_detail_api_port_effect")],
-        [t("vector_detail_api_profiles_label"),t("vector_detail_api_profiles_input"),t("vector_detail_api_profiles_effect")],
-        [t("vector_detail_api_body_label"),t("vector_detail_api_body_input"),t("vector_detail_api_body_effect")],
-        [t("vector_detail_api_results_label"),t("vector_detail_api_results_input"),t("vector_detail_api_results_effect")],
-        [t("vector_detail_api_concurrency_label"),t("vector_detail_api_concurrency_input"),t("vector_detail_api_concurrency_effect")],
-        [t("vector_detail_api_timeout_label"),t("vector_detail_api_timeout_input"),t("vector_detail_api_timeout_effect")],
-        [t("vector_detail_api_rate_label"),t("vector_detail_api_rate_input"),t("vector_detail_api_rate_effect")],
-        [t("vector_detail_api_cert_label"),t("vector_detail_api_cert_input"),t("vector_detail_api_cert_effect")],
-        [t("vector_detail_api_keyfile_label"),t("vector_detail_api_keyfile_input"),t("vector_detail_api_keyfile_effect")],
-        [t("vector_detail_api_token_label"),t("vector_detail_api_token_input"),t("vector_detail_api_token_effect")],
-        [t("vector_detail_api_copy_label"),t("vector_detail_api_copy_input"),t("vector_detail_api_copy_effect")],
-        [t("vector_detail_api_startstop_label"),t("vector_detail_api_startstop_input"),t("vector_detail_api_startstop_effect")],
-        [t("vector_detail_api_apply_label"),t("vector_detail_api_apply_input"),t("vector_detail_api_apply_effect")],
-        [t("vector_detail_api_request_label"),t("vector_detail_api_request_input"),t("vector_detail_api_request_effect")],
-      ]}],},
     {title:t("vector_detail_ai_title"),body:t("vector_detail_ai_body"),image:"vector-ai",tables:[{
       title:t("vector_detail_ai_table"),description:t("vector_detail_table_intro"),headers:[t("vector_detail_item"),t("vector_detail_input"),t("vector_detail_effect")],rows:[
         [t("vector_new_ai_goal_label"),t("vector_new_ai_goal_input"),t("vector_new_ai_goal_effect")],
@@ -306,7 +286,6 @@ export function siteContent(t: Translate) {
               [t("getting_started_detail_1_2_1"), t("getting_started_detail_1_2_2"), t("getting_started_detail_1_2_3")],
               [t("getting_started_detail_1_3_1"), t("getting_started_detail_1_3_2"), t("getting_started_detail_1_3_3")],
               [t("getting_started_detail_1_mac_1"), t("getting_started_detail_1_mac_2"), t("getting_started_detail_1_mac_3")],
-              [t("linux_install_title"), t("linux_install_usage"), t("linux_install_effect")],
               [t("getting_started_detail_1_4_1"), t("getting_started_detail_1_4_2"), t("getting_started_detail_1_4_3")],
               [t("getting_started_detail_1_5_1"), t("getting_started_detail_1_5_2"), t("getting_started_detail_1_5_3")],
               [t("getting_started_detail_1_6_1"), t("getting_started_detail_1_6_2"), t("getting_started_detail_1_6_3")],
@@ -395,7 +374,7 @@ export function siteContent(t: Translate) {
         slug: "vector-search", image: "vector-profile", group: "work", databases: ["oracle", "postgresql"],
         title: t("vector_title"), summary: t("vector_summary"), intro: t("vector_intro"),
         steps: [t("vector_step_1"), t("vector_step_2"), t("vector_step_3"), t("vector_step_4")],
-        note: t("vector_linux_note"),
+        note: t("vector_runtime_note"),
         tables: [{title:t("vector_requirements_title"),description:t("vector_requirements_description"),
           headers:[t("database_support_db"),t("vector_requirement_column"),t("vector_verified_column")],rows:[
             ["Oracle",t("vector_oracle_min"),"Oracle AI Database Free 23.26.3.0.0"],
@@ -412,14 +391,6 @@ export function siteContent(t: Translate) {
             [t("vector_new_offline_path_label"),t("vector_new_offline_path_input"),t("vector_new_offline_path_effect")],
             [t("vector_new_offline_run_label"),t("vector_new_offline_run_input"),t("vector_new_offline_run_effect")],
             [t("vector_new_offline_native_label"),t("vector_new_offline_native_input"),t("vector_new_offline_native_effect")],
-          ]}]},
-          {title:t("vector_server_title"),body:t("vector_server_body"),tables:[{title:t("vector_server_table"),description:t("vector_detail_table_intro"),headers:[t("vector_detail_item"),t("vector_detail_input"),t("vector_detail_effect")],rows:[
-            [t("vector_new_server_init_label"),t("vector_new_server_init_input"),t("vector_new_server_init_effect")],
-            [t("vector_new_server_files_label"),t("vector_new_server_files_input"),t("vector_new_server_files_effect")],
-            [t("vector_new_server_check_label"),t("vector_new_server_check_input"),t("vector_new_server_check_effect")],
-            [t("vector_new_server_serve_label"),t("vector_new_server_serve_input"),t("vector_new_server_serve_effect")],
-            [t("vector_new_server_stop_label"),t("vector_new_server_stop_input"),t("vector_new_server_stop_effect")],
-            [t("vector_new_server_schedule_label"),t("vector_new_server_schedule_input"),t("vector_new_server_schedule_effect")],
           ]}]},
           {title:t("vector_regen_title"),body:t("vector_regen_body"),tables:[{title:t("vector_regen_table"),description:t("vector_detail_table_intro"),headers:[t("vector_detail_item"),t("vector_detail_input"),t("vector_detail_effect")],rows:[
             [t("vector_new_regen_snapshot_label"),t("vector_new_regen_snapshot_input"),t("vector_new_regen_snapshot_effect")],

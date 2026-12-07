@@ -54,8 +54,8 @@ test('Vector command line modes are explicit and batch execution requires a job 
     assert.deepEqual(parseMode([]), { mode: 'gui' });
     assert.deepEqual(parseMode(['app', '--vector-batch', '--job', 'job.json', '--resume']), { mode: 'batch', jobFile: 'job.json', resume: true });
     assert.throws(() => parseMode(['--vector-batch']), /requires/);
-    assert.throws(() => parseMode(['--vector-batch', '--vector-api']), /one/);
-    assert.deepEqual(parseMode(['--vector-api']), { mode: 'api' });
+    assert.throws(() => parseMode(['--vector-batch', '--vector-api']), /retired/);
+    assert.throws(() => parseMode(['--vector-api']), /retired/);
 });
 test('Commit-unknown jobs cannot resume and cannot overwrite the original checkpoint', async (t) => {
     const { runJob } = require('../electron/vector/jobs'), { createVectorStore } = require('../electron/vector/store'), { MODEL, profile } = require('../electron/vector/profile');

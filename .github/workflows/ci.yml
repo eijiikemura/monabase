@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-24.04]
+        os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -48,13 +48,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Check native Windows server permissions before the full suite
-        if: runner.os == 'Windows'
-        run: node --test tests/vector-node.test.cjs
       - run: npm test
       - run: npm run build:unpacked
       - run: npm run verify:package
-      - name: Build and smoke-test the standalone Node vector server source bundle
-        run: |
-          node scripts/build-vector-server.cjs --out release/vector-server-source
-          node release/vector-server-source/scripts/vector-server.cjs help

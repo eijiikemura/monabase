@@ -111,7 +111,7 @@ export function buildVectorAiPrompt(context: VectorAiContext, requirements: stri
     'search.query is a text query up to 8000 characters; never generate a numeric embedding. Use an empty query for external embeddings (the existing numeric query stays unchanged), or when its meaning is unknown. search.filters has at most 16 objects, each exactly {column,operator,value}, value is a string up to 2000 characters. Allowed operators: eq,lt,lte,gt,gte,contains,isNull. Columns must occur in idColumn, proposed textColumns or proposed returnColumns. Use value="" for isNull.',
     'index: name up to 128 characters (empty means the user will choose); m 2..100; efConstruction 4..1000 and at least 2*m; accuracy 1..100 (Oracle only; preserve it for PostgreSQL). A suggested index is not created on adoption.',
     'Model, distance and chunk changes can require regenerating stored embeddings or indexes. Do not promise they improve results. Do not invent expected document IDs, relevance judgments or validation cases.',
-    'Adoption changes an unsaved screen draft only. Saving, embedding generation, SQL/DDL, Commit, jobs, API startup and model downloads require separate explicit actions.',
+    'Adoption changes an unsaved screen draft only. Saving, embedding generation, SQL/DDL, Commit, jobs and model downloads require separate explicit actions.',
     JSON.stringify({ requirements: requirements.trim(), selectedProfile: context.profile, targetColumns: context.columns, sourceColumns: context.sourceColumns,
       ...(validation === undefined ? {} : { optionalValidation: validation }), responseTemplate: context.baseline }, null, 2)
   ].join('\n\n');

@@ -40,21 +40,17 @@ test('CSV and JSON snapshots preserve quoted newlines and reject duplicate IDs a
     assert.throws(() => csv('id,text\n1,"x'), /Unclosed/);
     assert.throws(() => csv('id,text\n1,"x"bad'), /Unexpected/);
 });
-test('Vector store saves portable profiles and cases and never persists a plaintext API token', t => {
-    const d = folder(t), vault = { available: () => true, prepareWrite: input => ({ record: { encryptedCredentials: { apiKey: Buffer.from(input.apiKey).toString('base64') } }, commit() { } }), read: r => ({ apiKey: Buffer.from(r.encryptedCredentials.apiKey, 'base64').toString() }) };
-    const store = createVectorStore(d, vault), p = store.saveProfile(base());
+test('Vector store saves portable profiles, model settings and cases', t => {
+    const d = folder(t), store = createVectorStore(d), p = store.saveProfile(base());
     assert.deepEqual(store.loadProfile(p.id), p);
     assert.equal(store.profiles().length, 1);
-    assert.equal(store.settings().api.enabled, false);
-    const key = store.rotateApiKey();
-    assert.equal(store.apiKey(), key);
-    assert.ok(!fs.readFileSync(path.join(d, 'api-secret.json'), 'utf8').includes(key));
-    const s = store.settings();
-    assert.throws(() => store.saveSettings({ ...s, api: { ...s.api, host: '0.0.0.0' } }), /LAN/);
-    assert.throws(() => store.saveSettings({ ...s, api: { ...s.api, host: '0.0.0.0', allowLan: true } }), /TLS/);
+    const settings = store.settings();
+    assert.deepEqual(Object.keys(settings).sort(), ['cacheDirectory', 'model', 'workerTimeoutSeconds']);
+    store.saveSettings({ ...settings, workerTimeoutSeconds: 60 });
+    assert.equal(store.settings().workerTimeoutSeconds, 60);
+    assert.throws(() => store.saveSettings({ ...settings, workerTimeoutSeconds: 0 }), /Integer/);
     store.saveCases(p.id, [{ query: 'Find a document', expectedIds: ['1'], limit: 1 }]);
     assert.equal(store.readCases(p.id)[0].limit, 1);
-    assert.throws(() => createVectorStore(folder(t), { available: () => false }).rotateApiKey(), /Secure/);
     fs.symlinkSync(d, path.join(d, 'profiles', 'symlink.json'), 'junction');
     assert.throws(() => store.loadProfile('symlink'));
 });

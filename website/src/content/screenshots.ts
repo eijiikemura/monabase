@@ -15,12 +15,10 @@ import enVectorProfile from '../../../docs/screenshots/manual/en/vector-profile.
 import enVectorGeneration from '../../../docs/screenshots/manual/en/vector-generation.png';
 import enVectorSearch from '../../../docs/screenshots/manual/en/vector-search.png';
 import enVectorJobs from '../../../docs/screenshots/manual/en/vector-jobs.png';
-import enVectorApi from '../../../docs/screenshots/manual/en/vector-api.png';
 import jaVectorProfile from '../../../docs/screenshots/manual/ja/vector-profile.png';
 import jaVectorGeneration from '../../../docs/screenshots/manual/ja/vector-generation.png';
 import jaVectorSearch from '../../../docs/screenshots/manual/ja/vector-search.png';
 import jaVectorJobs from '../../../docs/screenshots/manual/ja/vector-jobs.png';
-import jaVectorApi from '../../../docs/screenshots/manual/ja/vector-api.png';
 
 import enGitFeature from '../../../docs/screenshots/git-source-history.png';
 import jaGitFeature from '../../../docs/screenshots/git-source-history-ja.png';
@@ -117,7 +115,6 @@ export const screenshots: Record<Locale, Record<string, ImageMetadata>> = {
     'vector-generation': enVectorGeneration,
     'vector-search': enVectorSearch,
     'vector-jobs': enVectorJobs,
-    'vector-api': enVectorApi,
 
     'data-masking': enDataMasking,
     'result-comparison': enResultComparison,
@@ -169,7 +166,6 @@ export const screenshots: Record<Locale, Record<string, ImageMetadata>> = {
     'vector-generation': jaVectorGeneration,
     'vector-search': jaVectorSearch,
     'vector-jobs': jaVectorJobs,
-    'vector-api': jaVectorApi,
 
     'data-masking': jaDataMasking,
     'result-comparison': jaResultComparison,

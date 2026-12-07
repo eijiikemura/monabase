@@ -26,7 +26,7 @@
 - 日本語と英語の表示、テーマや日付形式のカスタマイズに対応します。
 - **データ検証。** 取得結果のコピーをマスキングして保存し、SQL結果を重複件数・キー指定で比較できます。ストアドの引数と期待値・確認SELECTを保存し、回帰テストとして再実行できます。AIによるケース追加の提案と、AI未設定時の依頼ファイル出力・回答JSON読込にも対応し、内容の確認後に明示実行します。[使い方と制約](docs/DATA_VALIDATION.md)。
 
-- **ベクトル検索。** Oracle／PostgreSQLのネイティブベクトル列を検索し、ローカルでの文章のベクトル化、チャンク管理、HNSW索引、完全検索と近似検索の比較、再開可能なバッチ、認証付き検索APIを利用できます。[設定と制約](docs/VECTOR_SEARCH.md)。
+- **ベクトル検索。** Oracle／PostgreSQLのネイティブベクトル列を検索し、ローカルでの文章のベクトル化、チャンク管理、HNSW索引、完全検索と近似検索の比較、再開可能なバッチを利用できます。[設定と制約](docs/VECTOR_SEARCH.md)。
 
 ## データベース開発の各工程を支援するAI
 
@@ -115,7 +115,7 @@ AIデバッグの根拠として利用できる、Oracleの実行ステップと
 
 ## 開発環境の準備
 
-デスクトップアプリはElectron 44を使用しています。Windows x64、macOS 13以上のApple Silicon（arm64）、Linux x64向け配布に対応する構成です。Linuxは次回リリースから追加し、Intel Mac・Linux arm64向けは提供しません。Linux上の共通・実DBテストも継続します。
+デスクトップアプリはElectron 44を使用しています。Windows x64とmacOS 13以上のApple Silicon（arm64）を配布対象とします。Intel Mac向けは提供しません。Linux上の共通・実DBテストも継続します。
 
 Node.js 22.12以降、npm、およびDB操作を行うためのOracle・PostgreSQL・MySQLのいずれかの環境を用意してください。
 
@@ -140,13 +140,11 @@ npm run build:renderer
 ```sh
 npm run build
 npm run build:win
-# Linux x64環境で実行
-npm run build:linux
 ```
 
-これらのコマンドでデスクトップアプリの成果物を`release/`に作成します。CIはLinuxで共通テストを実行し、Windows・macOS・Linuxで展開済みアプリをビルド・検証します。別のワークフローでは、使い捨てのPostgreSQL／Oracle／MySQL環境とElectronサイドバー操作をテストします。詳細は[テストガイド](docs/TESTING.md)をご覧ください。インストーラー作成、署名、追加のDB・バージョン検証は[リリースチェックリスト](docs/RELEASE_CHECKLIST.md)に従います。
+これらのコマンドでデスクトップアプリの成果物を`release/`に作成します。CIはLinuxで共通テストを実行し、Windows・macOSで展開済みアプリをビルド・検証します。別のワークフローでは、使い捨てのPostgreSQL／Oracle／MySQL環境とElectronサイドバー操作をテストします。詳細は[テストガイド](docs/TESTING.md)をご覧ください。インストーラー作成、署名、追加のDB・バージョン検証は[リリースチェックリスト](docs/RELEASE_CHECKLIST.md)に従います。
 
-Windows向けにはインストーラー版とポータブル版のEXEを別々に作成します。Mac版も正式に提供します。Mac版はDeveloper ID署名・Apple公証済みDMGです。DMGを開き、MonaBaseをアプリケーションへ移し、DMGを取り出してから起動してください。詳細は[Mac配布手順](docs/MACOS_DISTRIBUTION.md)を参照してください。手動実行の**Prepare release**ワークフローでは、Windows x64とLinux x64のビルドを行い、GitHub Artifact Attestationsとチェックサムを生成して、**下書きのGitHub Release**に添付します。通常のpushだけではリリースは公開されません。バージョンタグ、公開、ダウンロード検証の手順は[リリース手順](docs/RELEASE_CHECKLIST.md#prepare-a-github-release)をご覧ください。Windows配布物はコード署名されておらず、AttestationはOSのコード署名の代わりにはなりません。Mac版はローカルで署名・公証したDMGとSHA256SUMS-mac-arm64を手動で添付します。手動Mac版にはGitHub Artifact Attestationは付与されません。
+Windows向けにはインストーラー版とポータブル版のEXEを別々に作成します。Mac版も正式に提供します。Mac版はDeveloper ID署名・Apple公証済みDMGです。DMGを開き、MonaBaseをアプリケーションへ移し、DMGを取り出してから起動してください。詳細は[Mac配布手順](docs/MACOS_DISTRIBUTION.md)を参照してください。手動実行の**Prepare release**ワークフローでは、Windows x64のビルドを行い、GitHub Artifact Attestationsとチェックサムを生成して、**下書きのGitHub Release**に添付します。通常のpushだけではリリースは公開されません。バージョンタグ、公開、ダウンロード検証の手順は[リリース手順](docs/RELEASE_CHECKLIST.md#prepare-a-github-release)をご覧ください。Windows配布物はコード署名されておらず、AttestationはOSのコード署名の代わりにはなりません。Mac版はローカルで署名・公証したDMGとSHA256SUMS-mac-arm64を手動で添付します。手動Mac版にはGitHub Artifact Attestationは付与されません。
 
 署名のないWindowsアプリはSmartScreenによって警告される場合があります。**続行する前に配布元とリリースファイルを確認**してください。SmartScreen全体を無効にしないでください。詳しくは[インストールガイド](https://eijiikemura.github.io/monabase/ja/guides/getting-started/)を参照してください。Microsoft Store版は、実際に公開されてから利用可能な配布方法として案内します。
 
@@ -197,7 +195,7 @@ Copyright 2026 eiji ikemura. 特に断りのない限り、このライセンス
 
 **注意：** 公開Issue・Discussions・DMには、パスワード、APIキー、接続資格情報、非公開ソース、個人情報、機密性の高いDBデータを送らないでください。脆弱性は公開せず、非公開の報告機能を利用してください。
 
-## ベクトル検索とLinux版
+## ベクトル検索
 
 Oracle／PostgreSQLで、文章を意味で探すベクトル検索を利用できます。［表示］→［ベクトル検索］から、ローカルでの文章のベクトル化、チャンク管理、HNSW索引の確認、完全検索と近似検索の比較を行えます。初回だけモデルを明示的に取得し、その後は文章を外部へ送らずPC内でベクトルを生成します。既存の外部モデルのベクトルは数値のJSON配列で検索できます。
 
@@ -208,29 +206,15 @@ Oracle／PostgreSQLで、文章を意味で探すベクトル検索を利用で�
 
 これは技術的な最低条件で、古い組合せの実機確認済みを意味しません。運用は保守対象のDBを推奨します。Oracleの追加機能では、さらに新しいRU／COMPATIBLEが必要な場合があります。MySQLのベクトル検索は対象外です。[要件の根拠と操作方法](docs/VECTOR_SEARCH.md#requirements)をご確認ください。
 
-同じ検索プロファイルを、再開可能なバッチと認証付き検索APIでも利用できます。APIは初期停止・Bearer認証必須・専用の読み取り専用DB接続を使用し、LAN公開にはHTTPSも必要です。GUIの更新は手動Commit／Rollback、バッチは独立した接続で一定件数ごとにCommitします。
-
-Linux向けには **x64のAppImageとtar.gz** を提供します。Ubuntu 24.04をCIビルドの基準とし、Linux arm64・他のディストリビューションは未検証です。[Releases](https://github.com/eijiikemura/monabase/releases)で配布ファイルと対象環境を確認してください。AppImageは実行権限とFUSE環境が必要で、FUSEを利用できない場合はtar.gzを展開して`./monabase`を起動できます。フォルダ全体を保持してください。
-
-APIは`./monabase --vector-api`、バッチは`./monabase --vector-batch --job /absolute/job.json`で起動できます。画面を開かない場合もElectronの実行環境は必要です。画面セッションまたは管理された仮想ディスプレイと、解除済みのOS資格情報ストアを用意してください。ログアウト中のデーモン／サービスとしての動作は未検証です。`--no-sandbox`で保護を無効化する方法は案内しません。[Linux向け配布・運用手順](docs/LINUX_DISTRIBUTION.md)を参照してください。
-
-### CLI専用サーバーからベクトル検索APIを提供する
-
-ソースには、Electronや画面表示・OSキーチェーンを使わない専用Node.jsランタイムも用意しています。LinuxのCLI専用環境や、Windowsのタスクスケジューラからログオンなしで起動する構成で利用できます。Node.js 22.12以上が必要です。
-
-```sh
-node scripts/vector-server.cjs serve --config /absolute/private/server.json
-```
-
-デスクトップ版とは別の設定・状態フォルダを使い、認証情報はアクセス権で保護したファイルから読み込みます。このファイル方式はOSキーチェーンによる暗号化ではありません。通常起動でのモデル取得は行わず、専用読み取り専用DB接続・Bearer認証・LAN公開時のHTTPSを維持します。[設定作成・Linux常駐・Windowsタスク設定・停止の手順](docs/VECTOR_SERVER.md)をご確認ください。GitHub Releasesには専用サーバーのソースZIPも添付します。
+同じ検索プロファイルを再開可能なバッチでも利用できます。GUIの更新は手動Commit／Rollback、バッチは独立した接続で一定件数ごとにCommitします。
 
 ### ベクトル検索のAI設定・オフライン利用・再生成
 
-- **AIで設定を作る：** 目的と実際の列定義から依頼を準備し、指定JSONの回答を検証。変更前後を確認して同意すると、未保存の画面設定へ反映できます。AI未設定時も依頼ファイルを外部AIチャットへ渡し、回答JSONを読み込めます。反映だけでは保存・SQL/DDL・生成・Commit・API開始を実行しません。
-- **別PCからモデルを持ち込む：** ネット接続可能なMonaBaseでモデルを準備し、設定された保存先フォルダ全体をコピー。オフラインPCのモデル保存先へ指定して適用します。ONNX本体だけでなく辞書・設定・`monabase-model.json`も必要です。専用ZIP取込ボタンはありません。通常の生成/検索/APIはキャッシュだけを使います。DB接続と、Nodeサーバーの場合は対象OS用の実行環境を別途準備してください。
+- **AIで設定を作る：** 目的と実際の列定義から依頼を準備し、指定JSONの回答を検証。変更前後を確認して同意すると、未保存の画面設定へ反映できます。AI未設定時も依頼ファイルを外部AIチャットへ渡し、回答JSONを読み込めます。反映だけでは保存・SQL/DDL・生成・Commitを実行しません。
+- **別PCからモデルを持ち込む：** ネット接続可能なMonaBaseでモデルを準備し、設定された保存先フォルダ全体をコピー。オフラインPCのモデル保存先へ指定して適用します。ONNX本体だけでなく辞書・設定・`monabase-model.json`も必要です。専用ZIP取込ボタンはありません。通常の生成/検索はキャッシュだけを使います。対象OSのMonaBaseとDB接続を別途準備してください。
 - **モデルを固定する：** `Xenova/multilingual-e5-small`の版`761b726dd34fb83930e26aab4e9ac3899aa1fa78`を固定しています。登録文章と検索文は、同じモデルの版・対応する変換条件でベクトル化する必要があります。次元数だけを合わせても、異なるモデルのベクトルを混ぜて比較できません。［モデルを準備］は固定版を取得する操作で、最新版へ更新する操作ではありません。
 - **登録済み文章を再生成する：** 少量は生成プレビュー（先頭最大5文書）、全体は新しいジョブIDのバッチで処理します。管理用コレクションでは同じ文章/モデル/チャンク条件は省略されます。全件強制作成ボタンはなく、モデル/版の選択・自動移行も未対応です。別モデル/版を使うには、対応アプリとプロファイル移行が必要です。
 
-現在の公開先を安全に残すには、**変更前の結果を保存 → 新プロファイル・別コレクションを作成 → プレビュー確認 → 新規バッチ → 同じ質問で元文書を比較 → 索引確認 → APIを停止し公開プロファイルを変更 → 再起動**の順に進めます。DDLの暗黙Commitとバッチの独立Commitに注意し、戻せる旧環境を保持してください。新プロファイルではチャンクIDが変わるため、`SOURCE_ID`や本文を確認し、旧IDの期待値をそのまま流用しないでください。モデルの版が変わる場合は、先に対応版の移行手順を確認します。
+既存のコレクションを安全に残すには、**変更前の結果を保存 → 新プロファイル・別コレクションを作成 → プレビュー確認 → 新規バッチ → 同じ質問で元文書を比較 → 索引確認 → 検証済みの新プロファイルへ切替**の順に進めます。DDLの暗黙Commitとバッチの独立Commitに注意し、戻せる旧環境を保持してください。新プロファイルではチャンクIDが変わるため、`SOURCE_ID`や本文を確認し、旧IDの期待値をそのまま流用しないでください。モデルの版が変わる場合は、先に対応版の移行手順を確認します。
 
-[日英オンラインガイド](https://eijiikemura.github.io/monabase/ja/guides/vector-search/)／[詳細仕様](docs/VECTOR_SEARCH.md)／[専用APIサーバーの運用](docs/VECTOR_SERVER.md)
+[日英オンラインガイド](https://eijiikemura.github.io/monabase/ja/guides/vector-search/)／[詳細仕様](docs/VECTOR_SEARCH.md)

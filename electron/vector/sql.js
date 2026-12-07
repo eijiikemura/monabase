@@ -50,7 +50,7 @@ function search(p, request = {}, context = {}) {
             return quote(name);
         const type = context.columns?.find(c => c.name === name)?.type || '';
         if (/(?:BLOB|RAW|bytea|xml|json|vector|bit\()/i.test(type))
-            fail('The API only returns scalar text, date and numeric columns.');
+            fail('Bounded search results require scalar text, date and numeric columns.');
         if (/(?:CHAR|TEXT|CLOB)/i.test(type)) {
             const limit = integer(request.textLimit, 100, 8000);
             return (p.dbType === 'postgresql' ? 'LEFT(' + quote(name) + '::text,' + limit + ')' : 'SUBSTR(' + quote(name) + ',1,' + limit + ')') + ' AS ' + quote(name);

@@ -2503,7 +2503,7 @@ The MySQL integration job is a two-version matrix. `tests/helpers/mysqlTestConfi
 
 ## Vector search tests
 
-Ordinary `npm run check` adds validation, SQL binding, CSV/JSON parsing, secure API settings, real loopback HTTP authentication/limits/deadlines, lazy worker cancellation and SQL-session reservations. It needs loopback listening permission, but no model, DB or paid API. `npm run test:ui` includes `tests/e2e/vector.cjs` for both languages and Oracle/PostgreSQL with simulated IPC. The production feature does not install database extensions or configure memory.
+Ordinary `npm run check` adds validation, SQL binding, CSV/JSON parsing, model-settings persistence, retired-service rejection, lazy worker cancellation and SQL-session reservations. It needs loopback listening permission, but no model, DB or paid API. `npm run test:ui` includes `tests/e2e/vector.cjs` for both languages and Oracle/PostgreSQL with simulated IPC. The production feature does not install database extensions or configure memory.
 
 An isolated fixture, separate from ordinary local DB tests, provides PostgreSQL 16 + pgvector 0.8.7 on **15432** and Oracle Free 23.26.3 on **1522**:
 
@@ -2534,20 +2534,12 @@ docker compose -f tests/fixtures/vector/compose.yml down
 
 Do not add `--volumes` or reset other Docker data as part of normal testing. Report permissions/connection/model failures as failures, not skipped successes.
 
-`tests/e2e/vector-runtime.cjs` additionally exercises the actual Electron headless runtime, saved-connection factory, worker, batch/API controllers and native DB with a prepared cache. Set the same two model-test variables, choose `MONABASE_VECTOR_RUNTIME_DB=oracle|postgresql` and `MONABASE_VECTOR_RUNTIME_MODE=batch|api`, then run `npx electron tests/e2e/vector-runtime.cjs`. It asserts that no BrowserWindow is created. Its temporary credential-vault substitute intentionally avoids personal keychain access; actual OS encryption is covered independently. API mode verifies long-text truncation and read-only execution, and both modes clean their generated tables/settings. This optional test is excluded from normal `test:ui`.
+`tests/e2e/vector-runtime.cjs` exercises the actual Electron batch runtime, saved-connection factory, worker and native DB with a prepared cache. Set the model-test variables and `MONABASE_VECTOR_RUNTIME_DB=oracle|postgresql`, then run `npx electron tests/e2e/vector-runtime.cjs`. It checks successful checkpoints and that no BrowserWindow is created. The temporary vault substitute avoids personal keychain access; it is not an OS-credential test. Generated tables/settings are cleaned up. This optional test is excluded from normal `test:ui`.
 
 ### Vector AI configuration proposals
 
 `node --test tests/vector-ai.test.cjs` covers the strict response format, request fingerprints, allowed columns/ranges, external embedding protection, metadata-only prompts, consent, offline JSON import, before/after review, draft-only adoption and late-answer cancellation. No real AI service is called. `tests/e2e/vector.cjs` exercises reviewed JSON adoption in Oracle/PostgreSQL workspaces in English/Japanese and asserts that adoption does not search, write embeddings or save profiles. `MONABASE_VECTOR_DISPOSABLE=1 npm run test:vector` additionally validates proposals against real table metadata and searches with the adopted settings while preserving pending main-session data. Paid AI remains separately authorized and is not included.
 
-### Standalone Node vector runtime
+### Desktop distribution and retired service boundary
 
-`node --test tests/vector-node.test.cjs` covers CLI validation, blocked Electron imports, private files/ACLs, secret references, isolated state, pinned SSH keys, actual Node child-process IPC and source-bundle allowlisting. It runs on all existing CI package OSes, including Windows; the package job also builds and invokes the server source bundle. The Windows preflight also isolates Windows PowerShell from inherited PowerShell Core module paths and rejects secret files readable by Everyone. This is not a Windows Task Scheduler policy/logoff test.
-
-With the dedicated fixtures and an already prepared cache, run:
-
-```sh
-MONABASE_VECTOR_DISPOSABLE=1 MONABASE_VECTOR_MODEL_CACHE=/absolute/prepared/cache node --test --test-concurrency=1 tests/vector-model/server.test.cjs
-```
-
-The tests create only per-run MBT tables, generate real local embeddings, spawn the actual Node CLI with empty display/session-bus variables, verify API authentication/search/profile restrictions, duplicate-start rejection, stop/restart and redacted logs, then clean their own objects/processes/files. No model download, paid AI or desktop secure store is used. Linux Docker checks can override the dedicated fixture hostname/port with `MONABASE_VECTOR_ORACLE_HOST`/`MONABASE_VECTOR_ORACLE_PORT` and `MONABASE_VECTOR_POSTGRES_HOST`/`MONABASE_VECTOR_POSTGRES_PORT`; credentials remain the disposable test account. The optional suite fails if its prerequisites are missing.
+`tests/desktop-release.test.cjs` verifies Windows/Mac distribution, Windows-only trusted release artifacts and retention of Linux test hosts. `tests/vector-api-retirement.test.cjs` rejects retired CLI/IPC actions and confirms old service settings/credentials are neither read nor deleted during model-settings access. The archived implementation is private under local/archives; normal tests do not load it.

@@ -107,7 +107,7 @@ test('Linux common and integration tests remain enabled without Linux packaging'
   const ci = yaml.load(fs.readFileSync(path.join(__dirname, '../.github/workflows/ci.yml'), 'utf8'));
   assert.equal(ci.jobs.check['runs-on'], 'ubuntu-latest');
   assert.ok(ci.jobs.check.steps.some(step => step.run === 'npm run check'));
-  assert.deepEqual(ci.jobs.package.strategy.matrix.os, ['windows-latest', 'macos-latest', 'ubuntu-24.04']);
+  assert.deepEqual(ci.jobs.package.strategy.matrix.os, ['windows-latest', 'macos-latest']);
   const integration = yaml.load(fs.readFileSync(path.join(__dirname, '../.github/workflows/integration.yml'), 'utf8'));
   for (const name of ['postgres', 'oracle', 'electron-ui']) {
     const job = integration.jobs[name];
@@ -124,8 +124,8 @@ test('Distribution targets have distinct OS and architecture names with both Win
   assert.ok(scripts['build:mac'].includes('scripts/mac-release.cjs build'));
   assert.equal(build.mac.identity, '-');
   assert.equal(scripts.build, 'npm run build:win');
-  assert.ok(build.linux.target.some(target=>target.target==='AppImage'));
-  assert.equal(scripts['build:linux'], 'node scripts/linux-release.cjs');
+  assert.equal(build.linux, undefined);
+  assert.equal(scripts['build:linux'], undefined);
   assert.equal(build.nsis.perMachine, false);
   assert.equal(build.nsis.oneClick, false);
   assert.equal(build.nsis.allowToChangeInstallationDirectory, true);
@@ -134,15 +134,15 @@ test('Distribution targets have distinct OS and architecture names with both Win
   for (const name of names) assert.ok(name.includes('${arch}') && name.includes('${version}'));
   for (const platform of ['win']) assert.ok(scripts[`build:${platform}`].includes('--publish never'));
   const uploads = releaseWorkflow.jobs.build.steps.find(step => step.uses?.startsWith('actions/upload-artifact@'));
-  assert.deepEqual(uploads.with.path.trim().split('\n'), ['release/*.exe','release/*.AppImage','release/*.tar.gz','release/*-vector-server-node-source.zip']);
+  assert.deepEqual(uploads.with.path.trim().split('\n'), ['release/*.exe']);
   const matrix = releaseWorkflow.jobs.build.strategy.matrix.include;
-  assert.deepEqual(matrix.map(entry => [entry.platform, entry.arch]), [['win', 'x64'], ['linux', 'x64']]);
+  assert.deepEqual(matrix.map(entry => [entry.platform, entry.arch]), [['win', 'x64']]);
   // Exercise the locked builder's real filename expansion for every supported download.
   const { expandMacro } = require('app-builder-lib/out/util/macroExpander');
   const { Arch, getArtifactArchName } = require('builder-util');
   const info = { productName, sanitizedProductName: productName, version: '1.0.0' };
   const expected = releaseWorkflow.jobs.attest.steps.find(step => step.run).run;
-  for (const [pattern, arch, ext] of [[build.nsis.artifactName, Arch.x64, 'exe'], [build.portable.artifactName, Arch.x64, 'exe'], [build.linux.artifactName, Arch.x64, 'AppImage'], [build.linux.artifactName, Arch.x64, 'tar.gz']]) {
+  for (const [pattern, arch, ext] of [[build.nsis.artifactName, Arch.x64, 'exe'], [build.portable.artifactName, Arch.x64, 'exe']]) {
     const name = expandMacro(pattern, getArtifactArchName(arch, ext), info, { ext });
     assert.ok(expected.includes(name.replace('1.0.0', '$version')), `Workflow does not accept builder output: ${name}`);
   }
@@ -153,7 +153,7 @@ test('Release checksums require every expected artifact and reject missing or ex
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const assets = path.join(root, 'assets');
   fs.mkdirSync(assets);
-  const names = ['win-x64-Setup.exe', 'win-x64-Portable.exe', 'linux-x86_64.AppImage', 'linux-x64.tar.gz', 'vector-server-node-source.zip']
+  const names = ['win-x64-Setup.exe', 'win-x64-Portable.exe']
     .map(name => `MonaBase-1.0.0-${name}`);
   for (const name of names) fs.writeFileSync(path.join(assets, name), 'test distribution');
   // macOS supplies shasum; Linux and Git Bash supply sha256sum.
@@ -162,7 +162,7 @@ test('Release checksums require every expected artifact and reject missing or ex
   const bash = process.platform === 'win32' ? path.join(process.env.ProgramFiles, 'Git', 'bin', 'bash.exe') : 'bash';
   const run = () => spawnSync(bash, ['-c', script], { cwd: root, env: { ...process.env, RELEASE_TAG: 'v1.0.0' }, encoding: 'utf8' });
   assert.equal(run().status, 0);
-  assert.equal(fs.readFileSync(path.join(assets, 'SHA256SUMS'), 'utf8').trim().split('\n').length, 5);
+  assert.equal(fs.readFileSync(path.join(assets, 'SHA256SUMS'), 'utf8').trim().split('\n').length, 2);
   fs.rmSync(path.join(assets, 'SHA256SUMS'));
   fs.rmSync(path.join(assets, names[0]));
   assert.notEqual(run().status, 0);

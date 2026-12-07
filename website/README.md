@@ -51,7 +51,7 @@ The regression guide covers AI-assisted cases from reviewed executions and busin
 
 Do not imply that a release is available just because Releases is linked. The
 configured packages are Windows x64 installer/portable and Apple Silicon Mac DMG;
-Linux x64 AppImage/tar.gz packages are added starting with the next release. Intel Mac and Linux arm64 are not distributed. GitHub-distributed Windows builds
+Intel Mac packages are not distributed. GitHub-distributed Windows builds
 may show SmartScreen warnings due to missing trusted code signing.
 
 Keep claims precise: trace replay avoids dependence on a live DBMS_DEBUG session,
@@ -271,14 +271,14 @@ When changing an image, use a new versioned filename and update its generator, `
 
 The localized landing cards and Source & workflows group link to `guides/data-masking/`, `guides/result-comparison/` and `guides/stored-regression/`. Keep their three-database badges, control/settings tables, localized real UI captures and related links from SQL, stored programs, packages and data generation. Document the actual boundaries: masking exports a copy as JSON, comparison covers fetched rows, and regression suites run explicitly without automatic Commit/Rollback. The six new captures were made on 2026-11-26 with an isolated production renderer, fictional data and simulated IPC; they are not evidence of live database execution or AI responses.
 
-The landing page, Getting started, Database support and Vector search guide cover Linux x64 AppImage/tar.gz, local embeddings, index validation and authenticated batch/API operation. Technical DB prerequisites are separate from verified versions. No-window Electron operation still requires a display/session and secure credential store.
+The landing page, Getting started, Database support and Vector search guide cover Windows/Mac operation, local embeddings, index validation and resumable batch operation. Technical DB prerequisites are separate from verified versions. No-window Electron operation still requires a display/session and secure credential store.
 
 ### Vector workflow captures (2026-12-06)
 
-Nine PNGs per locale illustrate configuration, search, generation, index/case validation, batches, model settings, stopped API settings and AI context. The landing page also shows the search result. These eighteen captures use the real production renderer, a dedicated Oracle Free 23.26.3 test schema, fictional localized FAQ data and the prepared local model. They differ from the preceding 76 simulated-IPC captures. The API remains stopped without a key; no paid AI is used. There are 94 localized manual PNGs in total.
+Eight PNGs per locale illustrate configuration, search, generation, index/case validation, batches, model settings, AI context. The landing page also shows the search result. These sixteen captures use the real production renderer, a dedicated Oracle Free 23.26.3 test schema, fictional localized FAQ data and the prepared local model. They differ from the preceding 76 simulated-IPC captures. The API remains stopped without a key; no paid AI is used. There are 94 localized manual PNGs in total.
 
 Tutorial links use https://www.youtube.com/playlist?list=PLfKpKSE9qIoQ. The topic table includes transactions, CSV import, cross tabs, locks, masking and result comparison/regression testing. Do not freeze a video count or describe unpublished vector videos as available.
 
-The vector guide documents shared controls and all eight tabs in nine operation tables with 94 rows per language. `ManualSection.tables` renders validated tables directly beneath each tab capture. Model paths are unsaved examples; AI context is shown without sending a request. Saved search cases were executed in the isolated Oracle fixture.
+The vector guide documents shared controls and all seven tabs in ten operation tables with 95 rows per language. `ManualSection.tables` renders validated tables directly beneath each tab capture. Model paths are unsaved examples; AI context is shown without sending a request. Saved search cases were executed in the isolated Oracle fixture.
 
-The vector guide documents reviewed AI JSON adoption, the standalone Node API, complete offline model-cache transfer, pinned conversion compatibility and separate-destination regeneration. It has 12 operation tables / 118 rows plus the prerequisites table. Do not imply an arbitrary model/revision picker, force-all button or automatic model migration; future revision changes require compatible application/profile-migration support first.
+The vector guide documents reviewed AI JSON adoption, resumable batch operation, complete offline model-cache transfer, pinned conversion compatibility and separate-destination regeneration. It has 10 operation tables / 95 rows plus the prerequisites table. Do not imply an arbitrary model/revision picker, force-all button or automatic model migration; future revision changes require compatible application/profile-migration support first.

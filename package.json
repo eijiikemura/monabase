@@ -5,7 +5,7 @@
   "author": {
     "name": "eiji ikemura"
   },
-  "version": "1.4.0",
+  "version": "1.5.0",
   "type": "commonjs",
   "main": "electron/main.js",
   "scripts": {
@@ -37,8 +37,7 @@
     "test:mysql": "node --test --test-concurrency=1 tests/mysql/*.test.cjs",
     "test:mysql:database": "node --test tests/disposable/mysql-database.test.cjs",
     "test:vector": "node --test --test-concurrency=1 tests/vector/*.test.cjs",
-    "prepare:vector": "node scripts/prepare-vector-fixtures.cjs",
-    "build:linux": "node scripts/linux-release.cjs"
+    "prepare:vector": "node scripts/prepare-vector-fixtures.cjs"
   },
   "build": {
     "appId": "dev.ikemura.monabase",
@@ -100,43 +99,6 @@
       "enableNodeCliInspectArguments": false,
       "onlyLoadAppFromAsar": true,
       "enableEmbeddedAsarIntegrityValidation": true
-    },
-    "linux": {
-      "target": [
-        {
-          "target": "AppImage",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "tar.gz",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "category": "Development",
-      "icon": "src/assets/icon.png",
-      "artifactName": "${productName}-${version}-linux-${arch}.${ext}",
-      "files": [
-        "dist/**/*",
-        "electron/**/*",
-        "src/locales/*.json",
-        "src/assets/icon.png",
-        "package.json",
-        "LICENSE",
-        "!node_modules/cpu-features/**/*",
-        "!node_modules/ssh2/lib/protocol/crypto/build/**/*"
-      ],
-      "syncDesktopName": true,
-      "executableArgs": [],
-      "extraFiles": [
-        {
-          "from": "build/linux/AppRun",
-          "to": "AppRun"
-        }
-      ]
     }
   },
   "dependencies": {
@@ -209,6 +171,5 @@
     "rimraf@>=4": {
       "glob": "14.0.6"
     }
-  },
-  "desktopName": "monabase.desktop"
+  }
 }

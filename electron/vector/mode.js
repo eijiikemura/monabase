@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 'use strict';
 function parseMode(argv = []) {
-    const batch = argv.includes('--vector-batch'), api = argv.includes('--vector-api');
-    if (batch && api)
-        throw new Error('Choose one vector runtime mode.');
-    if (!batch && !api)
+    if (argv.includes('--vector-api'))
+        throw new Error('The vector API mode has been retired.');
+    const batch = argv.includes('--vector-batch');
+    if (!batch)
         return { mode: 'gui' };
-    const result = { mode: batch ? 'batch' : 'api' };
+    const result = { mode: 'batch' };
     for (let i = 0; i < argv.length; i++) {
         if (argv[i] === '--job') {
             if (!argv[i + 1] || argv[i + 1].startsWith('--'))

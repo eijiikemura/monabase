@@ -69,7 +69,7 @@ test('Website dependencies stay independent of the desktop app and use their own
 test('Every guide has distinct English and Japanese captures rather than a reused English image', () => {
   const pages = siteContent(translator('en')).pages;
   const images = new Set(pages.flatMap(page => [...(page.image ? [page.image] : []), ...(page.sections ?? []).flatMap(section => section.image ? [section.image] : [])]));
-  assert.equal(images.size, 47);
+  assert.equal(images.size, 46);
   for (const image of images) {
     const screenshot = locale => fs.readFileSync(path.join(root, '../docs/screenshots/manual', locale, `${image}.png`));
     assert.notDeepEqual(screenshot('en'), screenshot('ja'), `Both locales reuse the same screenshot: ${image}`);
@@ -225,7 +225,7 @@ test('Vector guides illustrate all eight tabs in both languages', () => {
   for (const locale of ['en', 'ja']) {
     const page = siteContent(translator(locale)).pages.find(page => page.slug === 'vector-search');
     assert.equal(page.image, 'vector-profile');
-    assert.deepEqual(page.sections.flatMap(section => section.image ? [section.image] : []), ['vector-search','vector-generation','vector-validation','vector-jobs','vector-model','vector-api','vector-ai','vector-ai-actions']);
+    assert.deepEqual(page.sections.flatMap(section => section.image ? [section.image] : []), ['vector-search','vector-generation','vector-validation','vector-jobs','vector-model','vector-ai','vector-ai-actions']);
   }
 });
 
@@ -234,8 +234,8 @@ test('Every vector tab has a detailed table whose rows are retained in the gener
   for (const locale of ['en', 'ja']) {
     const page = siteContent(translator(locale)).pages.find(p => p.slug === 'vector-search');
     const detailed = page.sections.filter(section => section.tables?.length);
-    assert.equal(detailed.length,12);
-    assert.equal(detailed.reduce((n,section)=>n+section.tables[0].rows.length,0),118);
+    assert.equal(detailed.length,10);
+    assert.equal(detailed.reduce((n,section)=>n+section.tables[0].rows.length,0),95);
     const generated = fs.readFileSync(path.join(root,'src/content/docs',locale==='ja'?'ja':'','guides/vector-search.mdx'),'utf8');
     for (const section of detailed) for (const table of section.tables) {
       assert.equal(table.headers.length,3);
@@ -245,12 +245,16 @@ test('Every vector tab has a detailed table whose rows are retained in the gener
   }
 });
 
-test('Vector guides distinguish offline transfer, fixed model compatibility, regeneration limits and standalone API operation',()=>{
+test('Vector guides distinguish offline transfer, fixed model compatibility, regeneration limits, batch-only operation',()=>{
  for(const locale of ['en','ja']){
   const page=siteContent(translator(locale)).pages.find(p=>p.slug==='vector-search');
   const text=JSON.stringify(page);
-  for(const required of ['761b726dd34fb83930e26aab4e9ac3899aa1fa78','monabase-model.json','vector-ai-request.txt','SOURCE_ID','Node.js 22.12','vector-server.cjs','cacheDirectory']) assert.ok(text.includes(required),locale+': '+required);
-  assert.equal(page.sections.filter(s=>s.tables?.length).length,12);
-  assert.ok(text.includes('monabase/blob/main/docs/VECTOR_SERVER.md'));
+  for(const required of ['761b726dd34fb83930e26aab4e9ac3899aa1fa78','monabase-model.json','vector-ai-request.txt','SOURCE_ID','cacheDirectory']) assert.ok(text.includes(required),locale+': '+required);
+  assert.equal(page.sections.filter(s=>s.tables?.length).length,10);
+  assert.ok(!text.includes('--vector-api'));
+  assert.ok(!text.includes('/api/search'));
+  assert.ok(!page.sections.some(section=>section.image==='vector-api'));
+  assert.ok(!text.includes('vector-server.cjs'));
+  assert.ok(!text.includes('Linux x64'));
  }
 });

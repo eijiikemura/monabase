@@ -34,9 +34,6 @@ function registerVectorHandlers({ ipcMain, state, sqlBatches, getController, get
                 case 'save-settings':
                     value = await controller.saveSettings(input);
                     break;
-                case 'rotate-api-key':
-                    value = { apiKey: controller.rotateApiKey() };
-                    break;
                 case 'prepare-model':
                     value = await controller.prepareModel();
                     break;
@@ -107,15 +104,6 @@ function registerVectorHandlers({ ipcMain, state, sqlBatches, getController, get
                     break;
                 case 'cancel-job':
                     value = controller.cancelJob(input.id);
-                    break;
-                case 'api-status':
-                    value = controller.apiStatus();
-                    break;
-                case 'start-api':
-                    value = await controller.startApi();
-                    break;
-                case 'stop-api':
-                    value = await controller.stopApi();
                     break;
                 default: fail('Unknown vector operation.');
             }

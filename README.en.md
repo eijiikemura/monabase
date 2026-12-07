@@ -26,7 +26,7 @@ A silent, looping tour of real English UI captures with fictional data, using sc
 - Work in English or Japanese, with configurable themes and date formats.
 - **Local data validation.** Mask exported query-result copies, compare SQL results with duplicate-aware or key-based differences, and save/re-run stored-program regression cases with expected outputs and verification SELECTs. An AI assistant can propose additional cases; an external-chat request file and JSON import also work without in-app AI. Proposals require review and never run automatically. [Usage and limits](docs/DATA_VALIDATION.md).
 
-Vector search adds Oracle/PostgreSQL native vector search, local embeddings, chunk collections, HNSW validation, resumable batches and an authenticated search API. See [setup and limitations](docs/VECTOR_SEARCH.md).
+Vector search adds Oracle/PostgreSQL native vector search, local embeddings, chunk collections, HNSW validation, resumable batches. See [setup and limitations](docs/VECTOR_SEARCH.md).
 
 ## AI-native across the database workflow
 
@@ -113,7 +113,7 @@ The Astro + Starlight project in [`website/`](website/README.md) provides a bili
 
 ## Development setup
 
-The desktop app uses Electron 44. Distribution targets are Windows x64, macOS 13+ Apple Silicon (arm64), and Linux x64 (available with this release). Intel Mac and Linux arm64 packages are not provided. Linux common and real-DB tests remain enabled.
+The desktop app uses Electron 44. Distribution targets are Windows x64 and macOS 13+ Apple Silicon (arm64). Intel Mac packages are not provided. Linux common and real-DB tests remain enabled.
 
 Use Node.js 22.12 or later, npm, and access to an Oracle, PostgreSQL or MySQL database for interactive database operations.
 
@@ -138,13 +138,11 @@ npm run build:renderer
 ```sh
 npm run build
 npm run build:win
-# Run on Linux x64
-npm run build:linux
 ```
 
-These commands create desktop artifacts in `release/`. CI runs common tests on Linux and builds and verifies unpacked applications on Windows, macOS and Linux. A separate workflow tests disposable PostgreSQL, Oracle and MySQL databases and Electron sidebar operations; see [the testing guide](docs/TESTING.md). Installer creation, signing, and additional database/version checks follow [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
+These commands create desktop artifacts in `release/`. CI runs common tests on Linux and builds and verifies unpacked applications on Windows and macOS. A separate workflow tests disposable PostgreSQL, Oracle and MySQL databases and Electron sidebar operations; see [the testing guide](docs/TESTING.md). Installer creation, signing, and additional database/version checks follow [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
 
-Windows builds produce separate installer and portable EXEs. macOS Apple Silicon DMGs are Developer ID-signed, Apple-notarized and stapled. Open the DMG, drag MonaBase to Applications, eject the DMG and launch from Applications. See [macOS distribution](docs/MACOS_DISTRIBUTION.md) for the separate local signing/notarization workflow; its verified DMG and `SHA256SUMS-mac-arm64` are attached manually. Linux x64 AppImage and tar.gz packages are built on Linux. The manual **Prepare release** workflow builds Windows and Linux x64, generates GitHub Artifact Attestations and checksums, and attaches the files to a **draft** GitHub Release. Ordinary pushes do not publish releases. See the [release instructions](docs/RELEASE_CHECKLIST.md#prepare-a-github-release) for version tags, publication and download verification. The Windows artifacts are unsigned; their attestations do not replace OS code signing. The manually built Mac DMG has Apple notarization but no GitHub Artifact Attestation. Windows SmartScreen may warn about an unrecognized or unsigned app. **Verify the source and release files before proceeding**; do not disable SmartScreen globally. See the [installation guide](https://eijiikemura.github.io/monabase/guides/getting-started/) for more information. A Microsoft Store listing should be treated as available only after it is published.
+Windows builds produce separate installer and portable EXEs. macOS Apple Silicon DMGs are Developer ID-signed, Apple-notarized and stapled. Open the DMG, drag MonaBase to Applications, eject the DMG and launch from Applications. See [macOS distribution](docs/MACOS_DISTRIBUTION.md) for the separate local signing/notarization workflow; its verified DMG and `SHA256SUMS-mac-arm64` are attached manually. The manual **Prepare release** workflow builds Windows x64, generates GitHub Artifact Attestations and checksums, and attaches the files to a **draft** GitHub Release. Ordinary pushes do not publish releases. See the [release instructions](docs/RELEASE_CHECKLIST.md#prepare-a-github-release) for version tags, publication and download verification. The Windows artifacts are unsigned; their attestations do not replace OS code signing. The manually built Mac DMG has Apple notarization but no GitHub Artifact Attestation. Windows SmartScreen may warn about an unrecognized or unsigned app. **Verify the source and release files before proceeding**; do not disable SmartScreen globally. See the [installation guide](https://eijiikemura.github.io/monabase/guides/getting-started/) for more information. A Microsoft Store listing should be treated as available only after it is published.
 
 Microsoft Store AppX builds use `npm run build:store`; see the [Store packaging guide](docs/MICROSOFT_STORE.md) for branded tile assets and archive verification.
 
@@ -207,7 +205,7 @@ English is not my first language, so I may use AI-assisted translation when comm
 
 **Note:** Do not send passwords, API keys, credentials, private source, personal information, or sensitive database data in public issues, discussions, or DMs. Do not disclose vulnerabilities publicly before reporting them privately.
 
-## Vector search and Linux downloads
+## Vector search
 
 Oracle/PostgreSQL vector search finds passages by meaning. Open **View → Vector search** to generate local embeddings, manage chunks, review HNSW indexes and compare exact/approximate searches. Prepare the model explicitly once; subsequent embedding inference stays on your computer. Existing external-model vectors can be queried with a numeric JSON array.
 
@@ -218,29 +216,15 @@ Oracle/PostgreSQL vector search finds passages by meaning. Open **View → Vecto
 
 These technical prerequisites do not mean earlier combinations have been tested. Use maintained DB releases for deployment. Later Oracle vector features may require a newer RU / COMPATIBLE value. MySQL vector search is not included. See [requirements and references](docs/VECTOR_SEARCH.md#requirements).
 
-Reuse profiles in resumable batch jobs or the search API. The API is disabled by default, requires Bearer authentication, and uses dedicated read-only DB connections. LAN exposure additionally requires HTTPS. GUI writes use explicit Commit/Rollback; batches commit their own connection in bounded groups.
-
-This release adds **Linux x64 AppImage and tar.gz**, built on Ubuntu 24.04 CI. Linux arm64 and other distributions are not verified. Check the actual files and notes under [Releases](https://github.com/eijiikemura/monabase/releases). Grant execute permission to AppImage and provide FUSE, or extract tar.gz and run `./monabase`, preserving the whole extracted directory.
-
-Start the API with `./monabase --vector-api`, or a batch with `./monabase --vector-batch --job /absolute/job.json`. No-window execution still needs Electron's runtime environment, a display session or managed virtual display, and an unlocked OS credential store. Logged-out daemon/service operation is not verified. Keep the Electron sandbox enabled. See [Linux distribution and operation](docs/LINUX_DISTRIBUTION.md).
-
-### Standalone vector search API server
-
-The source also includes a dedicated Node.js entry point that requires no Electron, display, desktop session or OS keychain. It supports Linux CLI-only deployment and noninteractive Windows Task Scheduler operation, with Node.js 22.12+.
-
-```sh
-node scripts/vector-server.cjs serve --config /absolute/private/server.json
-```
-
-Server settings/state are separate from desktop data. Credentials come from private files protected by OS access controls; these are not desktop-keychain ciphertext. Startup is cache-only and retains dedicated read-only DB connections, Bearer authentication and HTTPS for LAN binding. See [installation, systemd, Task Scheduler and shutdown](docs/VECTOR_SERVER.md). GitHub Releases also includes the dedicated server source ZIP.
+Reuse profiles in resumable batch jobs. GUI writes use explicit Commit/Rollback, while batches commit their independent connections periodically.
 
 ### AI configuration, offline models and regeneration
 
-- **AI configuration:** prepare a request from your goal and real column definitions, validate the structured JSON answer, review differences and explicitly adopt an unsaved screen draft. External AI chats use the same request/answer files. Adoption does not save profiles, execute SQL/DDL, generate embeddings, commit or start the API.
-- **Offline model transfer:** prepare the model on an online MonaBase PC, copy the complete configured cache and select its root on the offline machine. Include ONNX weights, tokenizer/configuration files and `monabase-model.json`; an ONNX file alone is insufficient. There is no special ZIP-import button. Normal generation/search/API startup are cache-only. DB connectivity and, for Node deployment, target-OS runtime dependencies must be prepared separately.
+- **AI configuration:** prepare a request from your goal and real column definitions, validate the structured JSON answer, review differences and explicitly adopt an unsaved screen draft. External AI chats use the same request/answer files. Adoption does not save profiles, execute SQL/DDL, generate embeddings, commit or start jobs.
+- **Offline model transfer:** prepare the model on an online MonaBase PC, copy the complete configured cache and select its root on the offline machine. Include ONNX weights, tokenizer/configuration files and `monabase-model.json`; an ONNX file alone is insufficient. There is no special ZIP-import button. Normal generation/search startup are cache-only. Prepare the target OS edition of MonaBase and DB connectivity separately.
 - **Pinned conversion:** the model is `Xenova/multilingual-e5-small` at revision `761b726dd34fb83930e26aab4e9ac3899aa1fa78`. Registered text and queries must use the same model revision and matching conversion rules. Matching dimensions alone does not make different models compatible. Model preparation fetches this fixed revision; it does not upgrade to upstream latest.
 - **Regeneration:** the GUI preview handles the first five documents; a new batch job handles the full source. Managed collections skip unchanged text/model/chunk definitions. There is no force-all regeneration button, arbitrary model/revision picker or automatic migration. Another model/revision requires compatible application and profile-migration support first.
 
-To retain the serving collection, **record baseline results → create a new profile and separate collection → inspect a preview → start a new batch → compare the same questions by source document → review indexes → stop the API and change published profiles → restart**. DDL may implicitly commit and batches commit independently. Keep a tested old deployment for rollback. Chunk IDs change with a new profile: inspect `SOURCE_ID`/content rather than blindly reusing old ID expectations. For a future model revision change, follow the compatible release's migration procedure first.
+To retain the serving collection, **record baseline results → create a new profile and separate collection → inspect a preview → start a new batch → compare the same questions by source document → review indexes → stop active jobs and change selected profiles → restart**. DDL may implicitly commit and batches commit independently. Keep a tested old deployment for rollback. Chunk IDs change with a new profile: inspect `SOURCE_ID`/content rather than blindly reusing old ID expectations. For a future model revision change, follow the compatible release's migration procedure first.
 
-[Online guide](https://eijiikemura.github.io/monabase/guides/vector-search/) / [Detailed behavior](docs/VECTOR_SEARCH.md) / [Standalone API operations](docs/VECTOR_SERVER.md)
+[Online guide](https://eijiikemura.github.io/monabase/guides/vector-search/) / [Detailed behavior](docs/VECTOR_SEARCH.md)

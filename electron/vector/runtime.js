@@ -20,11 +20,6 @@ async function run(mode) {
         void stop(0);
     } });
     try {
-        if (mode.mode === 'api') {
-            await controller.startApi();
-            console.log('MonaBase vector API is ready.');
-            return;
-        }
         const file = path.resolve(mode.jobFile), s = fs.lstatSync(file);
         if (!s.isFile() || s.isSymbolicLink() || s.size > 2 * 1024 * 1024)
             fail('Invalid vector job file.');

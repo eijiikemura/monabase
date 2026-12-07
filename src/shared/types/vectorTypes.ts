@@ -129,35 +129,10 @@ export interface VectorJob {
     sourceId?: string;
     error?: string;
 }
-export interface VectorApiSettings {
-    enabled: boolean;
-    host: '127.0.0.1' | '::1' | '0.0.0.0';
-    port: number;
-    allowLan: boolean;
-    maxBodyKb: number;
-    maxResults: number;
-    concurrency: number;
-    requestTimeoutSeconds: number;
-    requestsPerMinute: number;
-    profiles: string[];
-    tlsCertificate: string;
-    tlsKey: string;
-}
 export interface VectorSettings {
     cacheDirectory: string;
     workerTimeoutSeconds: number;
-    api: VectorApiSettings;
-    tokenConfigured: boolean;
     model: VectorModel;
-}
-export interface VectorApiStatus {
-    running: boolean;
-    host?: string;
-    port?: number;
-    tls?: boolean;
-    active?: number;
-    requests?: number;
-    failures?: number;
 }
 type Action<I, O> = {
     input: I;
@@ -166,9 +141,6 @@ type Action<I, O> = {
 export interface VectorActions {
     settings: Action<Record<string, never>, VectorSettings>;
     'save-settings': Action<VectorSettings, VectorSettings>;
-    'rotate-api-key': Action<Record<string, never>, {
-        apiKey: string;
-    }>;
     'prepare-model': Action<Record<string, never>, {
         prepared: boolean;
         model: VectorModel;
@@ -255,9 +227,6 @@ export interface VectorActions {
     }, {
         cancelRequested: boolean;
     }>;
-    'api-status': Action<Record<string, never>, VectorApiStatus>;
-    'start-api': Action<Record<string, never>, VectorApiStatus>;
-    'stop-api': Action<Record<string, never>, VectorApiStatus>;
 }
 export type VectorRequest = {
     [K in keyof VectorActions]: {

@@ -4,7 +4,7 @@ const { app, BrowserWindow, ipcMain } = require('electron'), assert = require('n
 const root = path.resolve(__dirname, '../..'), temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-vector-ui-')), { MODEL, profile } = require('../../electron/vector/profile');
 app.disableHardwareAcceleration();
 app.setPath('userData', path.join(temporary, 'profile'));
-let db = 'postgresql', language = 'en', win, searches = 0, applied = 0, profiles = [], settings;
+let db = 'postgresql', language = 'en', win, searches = 0, applied = 0, profiles = [], settings, modelSaves = 0;
 const baseSettings = require('../../electron/services/settings').createSettingsStore({ app: { isReady: () => true, getLocale: () => language }, SETTINGS_FILE: path.join(temporary, 'settings.json'), t: k => k, setLanguage() { } }).load();
 ipcMain.handle('load-settings', () => ({ ...baseSettings, language }));
 ipcMain.handle('get-connections', () => [{ name: 'Vector fixture', dbType: db, user: 'test', database: 'test', host: 'fixture.invalid', password: '' }]);
@@ -22,11 +22,12 @@ ipcMain.handle('vector-request', (_event, { action, input }) => {
         case 'settings':
             value = settings;
             break;
+        case 'save-settings':
+            settings = require('../../electron/vector/store').createVectorStore(path.join(temporary, db + language)).saveSettings(input);
+            modelSaves++; value = settings;
+            break;
         case 'profiles':
             value = profiles;
-            break;
-        case 'api-status':
-            value = { running: false };
             break;
         case 'save-profile':
             value = profile(input);
@@ -106,9 +107,16 @@ app.whenReady().then(async () => {
                 await click('button', w.vector_apply_embeddings);
                 await wait("document.body.textContent.includes(" + JSON.stringify(w.vector_manual_commit) + ")");
                 assert.equal(applied, before + 1);
-                await click('[aria-label=vector-workbench-tabs] [role=tab]', w.vector_api_settings);
-                await wait("document.body.textContent.includes(" + JSON.stringify(w.vector_api_key_missing) + ")");
-                assert.equal(await js("[...document.querySelectorAll('button')].find(e=>e.textContent===" + JSON.stringify(w.vector_api_start) + ").disabled"), true);
+                assert.equal(await js("document.querySelectorAll('[aria-label=vector-workbench-tabs] [role=tab]').length"), 7);
+                await click('[aria-label=vector-workbench-tabs] [role=tab]', w.vector_model_settings);
+                await wait(`Array.from(document.querySelectorAll('label')).some(e=>e.textContent===${JSON.stringify(w.vector_cache_path)})`);
+                assert.equal(await js(`[...document.querySelectorAll('button')].find(e=>e.textContent===${JSON.stringify(w.vector_prepare_model)}).disabled`), true);
+                const beforeModelSave = modelSaves;
+                await enter(w.vector_worker_timeout, '45');
+                await click('button', w.vector_apply_settings);
+                await wait(`document.body.textContent.includes(${JSON.stringify(w.vector_settings_saved)})`);
+                assert.equal(modelSaves, beforeModelSave + 1); assert.equal(settings.workerTimeoutSeconds, 45);
+                assert.deepEqual(Object.keys(settings).sort(), ['cacheDirectory', 'model', 'workerTimeoutSeconds']);
                 await click('[aria-label=vector-workbench-tabs] [role=tab]', w.vector_ai_assistance);
                 await enter(w.vector_ai_requirements, 'Search database documentation; return 25 results.');
                 await click('button', w.vector_ai_prepare);
@@ -132,7 +140,7 @@ app.whenReady().then(async () => {
                 assert.equal(await js(`(()=>{const l=[...document.querySelectorAll('label')].find(e=>e.textContent===${JSON.stringify(w.vector_result_limit)});return document.getElementById(l.htmlFor).value})()`), '25');
                 await click('[aria-label=vector-workbench-tabs] [role=tab]', w.vector_search);
                 assert.equal(await js(`(()=>{const l=[...document.querySelectorAll('label')].find(e=>e.textContent===${JSON.stringify(w.vector_query_text)});return document.getElementById(l.htmlFor).value})()`), 'database documentation');
-                console.log(db + ' ' + language + ': vector window, preview/apply, search, disabled API and reviewed AI JSON draft verified.');
+                console.log(db + ' ' + language + ': vector window, preview/apply, search, model settings and reviewed AI JSON draft verified.');
             }
         assert.deepEqual(errors.filter(e => !e.includes('No handler registered')), []);
     }
