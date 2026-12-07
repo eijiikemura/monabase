@@ -51,3 +51,7 @@ jobs:
       - run: npm test
       - run: npm run build:unpacked
       - run: npm run verify:package
+      - name: Build and smoke-test the standalone Node vector server source bundle
+        run: |
+          node scripts/build-vector-server.cjs --out release/vector-server-source
+          node release/vector-server-source/scripts/vector-server.cjs help

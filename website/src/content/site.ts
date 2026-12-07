@@ -149,6 +149,11 @@ function vectorGuideSections(t: Translate) {
       ]}],},
     {title:t("vector_detail_ai_title"),body:t("vector_detail_ai_body"),image:"vector-ai",tables:[{
       title:t("vector_detail_ai_table"),description:t("vector_detail_table_intro"),headers:[t("vector_detail_item"),t("vector_detail_input"),t("vector_detail_effect")],rows:[
+        [t("vector_new_ai_goal_label"),t("vector_new_ai_goal_input"),t("vector_new_ai_goal_effect")],
+        [t("vector_new_ai_prepare_label"),t("vector_new_ai_prepare_input"),t("vector_new_ai_prepare_effect")],
+        [t("vector_new_ai_evidence_label"),t("vector_new_ai_evidence_input"),t("vector_new_ai_evidence_effect")],
+        [t("vector_new_ai_import_label"),t("vector_new_ai_import_input"),t("vector_new_ai_import_effect")],
+        [t("vector_new_ai_validate_label"),t("vector_new_ai_validate_input"),t("vector_new_ai_validate_effect")],
         [t("vector_detail_ai_preview_label"),t("vector_detail_ai_preview_input"),t("vector_detail_ai_preview_effect")],
         [t("vector_detail_ai_request_label"),t("vector_detail_ai_request_input"),t("vector_detail_ai_request_effect")],
         [t("vector_detail_ai_export_label"),t("vector_detail_ai_export_input"),t("vector_detail_ai_export_effect")],
@@ -165,6 +170,7 @@ export function siteContent(t: Translate) {
       vector_local_title: t("vector_local_title"), vector_local_body: t("vector_local_body"),
       vector_search_title: t("vector_search_title"), vector_search_body: t("vector_search_body"),
       vector_batch_title: t("vector_batch_title"), vector_batch_body: t("vector_batch_body"),
+      vector_ai_title: t("vector_ai_title"), vector_ai_body: t("vector_ai_body"),
       validation_title: t("validation_section_title"),
       validation_intro: t("validation_section_intro"),
 
@@ -398,6 +404,32 @@ export function siteContent(t: Translate) {
           {title:t("vector_sources_title"),body:t("vector_source_refs")},
           ...vectorGuideSections(t),
           {title:t("vector_ai_actions_title"),body:t("vector_ai_actions_body"),image:"vector-ai-actions"},
+          {title:t("vector_fixed_title"),body:t("vector_fixed_body")},
+          {title:t("vector_offline_title"),body:t("vector_offline_body"),tables:[{title:t("vector_offline_table"),description:t("vector_detail_table_intro"),headers:[t("vector_detail_item"),t("vector_detail_input"),t("vector_detail_effect")],rows:[
+            [t("vector_new_offline_prepare_label"),t("vector_new_offline_prepare_input"),t("vector_new_offline_prepare_effect")],
+            [t("vector_new_offline_copy_label"),t("vector_new_offline_copy_input"),t("vector_new_offline_copy_effect")],
+            [t("vector_new_offline_place_label"),t("vector_new_offline_place_input"),t("vector_new_offline_place_effect")],
+            [t("vector_new_offline_path_label"),t("vector_new_offline_path_input"),t("vector_new_offline_path_effect")],
+            [t("vector_new_offline_run_label"),t("vector_new_offline_run_input"),t("vector_new_offline_run_effect")],
+            [t("vector_new_offline_native_label"),t("vector_new_offline_native_input"),t("vector_new_offline_native_effect")],
+          ]}]},
+          {title:t("vector_server_title"),body:t("vector_server_body"),tables:[{title:t("vector_server_table"),description:t("vector_detail_table_intro"),headers:[t("vector_detail_item"),t("vector_detail_input"),t("vector_detail_effect")],rows:[
+            [t("vector_new_server_init_label"),t("vector_new_server_init_input"),t("vector_new_server_init_effect")],
+            [t("vector_new_server_files_label"),t("vector_new_server_files_input"),t("vector_new_server_files_effect")],
+            [t("vector_new_server_check_label"),t("vector_new_server_check_input"),t("vector_new_server_check_effect")],
+            [t("vector_new_server_serve_label"),t("vector_new_server_serve_input"),t("vector_new_server_serve_effect")],
+            [t("vector_new_server_stop_label"),t("vector_new_server_stop_input"),t("vector_new_server_stop_effect")],
+            [t("vector_new_server_schedule_label"),t("vector_new_server_schedule_input"),t("vector_new_server_schedule_effect")],
+          ]}]},
+          {title:t("vector_regen_title"),body:t("vector_regen_body"),tables:[{title:t("vector_regen_table"),description:t("vector_detail_table_intro"),headers:[t("vector_detail_item"),t("vector_detail_input"),t("vector_detail_effect")],rows:[
+            [t("vector_new_regen_snapshot_label"),t("vector_new_regen_snapshot_input"),t("vector_new_regen_snapshot_effect")],
+            [t("vector_new_regen_profile_label"),t("vector_new_regen_profile_input"),t("vector_new_regen_profile_effect")],
+            [t("vector_new_regen_create_label"),t("vector_new_regen_create_input"),t("vector_new_regen_create_effect")],
+            [t("vector_new_regen_preview_label"),t("vector_new_regen_preview_input"),t("vector_new_regen_preview_effect")],
+            [t("vector_new_regen_batch_label"),t("vector_new_regen_batch_input"),t("vector_new_regen_batch_effect")],
+            [t("vector_new_regen_compare_label"),t("vector_new_regen_compare_input"),t("vector_new_regen_compare_effect")],
+            [t("vector_new_regen_switch_label"),t("vector_new_regen_switch_input"),t("vector_new_regen_switch_effect")],
+          ]}]},
         ],
       },
       {

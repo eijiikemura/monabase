@@ -280,3 +280,5 @@ Nine PNGs per locale illustrate configuration, search, generation, index/case va
 Tutorial links use https://www.youtube.com/playlist?list=PLfKpKSE9qIoQ. The topic table includes transactions, CSV import, cross tabs, locks, masking and result comparison/regression testing. Do not freeze a video count or describe unpublished vector videos as available.
 
 The vector guide documents shared controls and all eight tabs in nine operation tables with 94 rows per language. `ManualSection.tables` renders validated tables directly beneath each tab capture. Model paths are unsaved examples; AI context is shown without sending a request. Saved search cases were executed in the isolated Oracle fixture.
+
+The vector guide documents reviewed AI JSON adoption, the standalone Node API, complete offline model-cache transfer, pinned conversion compatibility and separate-destination regeneration. It has 12 operation tables / 118 rows plus the prerequisites table. Do not imply an arbitrary model/revision picker, force-all button or automatic model migration; future revision changes require compatible application/profile-migration support first.

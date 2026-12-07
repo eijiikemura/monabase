@@ -92,5 +92,7 @@ else
     queue = queue.then(() => handle(m)); };
 if (process.parentPort)
     process.parentPort.on('message', event => receive(event.data));
-else
+else {
     process.on('message', receive);
+    process.on('disconnect', () => process.exit(0));
+}

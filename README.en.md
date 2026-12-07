@@ -152,7 +152,7 @@ Microsoft Store AppX builds use `npm run build:store`; see the [Store packaging 
 
 The app selects English or Japanese based on the system language unless a saved language preference exists. `settings.example.json` documents settings; it is not loaded automatically.
 
-Local settings, database Git workspaces, AI history, traces, and release artifacts are excluded from source control. Database and SSH passwords and AI API keys are encrypted with the operating system's secure storage when saved. If secure storage is unavailable, new credentials are kept only for the current session. Unreadable saved credentials are retained and the settings screen displays a warning. macOS may request Keychain access after an application/runtime update.
+Local settings, database Git workspaces, AI history, traces, and release artifacts are excluded from source control. In the desktop app, database and SSH passwords and AI API keys are encrypted with the operating system's secure storage when saved. If secure storage is unavailable, new credentials are kept only for the current session. Unreadable saved credentials are retained and the settings screen displays a warning. macOS may request Keychain access after an application/runtime update.
 
 Settings, Git workspaces, AI history, and traces use the project working directory during development, the OS application data directory in installed builds, and the launcher directory in Windows portable builds. Connection profiles, SQL history, and AI connection settings use the OS application data directory in every mode. Missing legacy workspace data is copied without replacing existing destinations or deleting originals. See the [release guide](docs/RELEASE_CHECKLIST.md#data-location-and-migration) for the full policy.
 
@@ -223,3 +223,24 @@ Reuse profiles in resumable batch jobs or the search API. The API is disabled by
 This release adds **Linux x64 AppImage and tar.gz**, built on Ubuntu 24.04 CI. Linux arm64 and other distributions are not verified. Check the actual files and notes under [Releases](https://github.com/eijiikemura/monabase/releases). Grant execute permission to AppImage and provide FUSE, or extract tar.gz and run `./monabase`, preserving the whole extracted directory.
 
 Start the API with `./monabase --vector-api`, or a batch with `./monabase --vector-batch --job /absolute/job.json`. No-window execution still needs Electron's runtime environment, a display session or managed virtual display, and an unlocked OS credential store. Logged-out daemon/service operation is not verified. Keep the Electron sandbox enabled. See [Linux distribution and operation](docs/LINUX_DISTRIBUTION.md).
+
+### Standalone vector search API server
+
+The source also includes a dedicated Node.js entry point that requires no Electron, display, desktop session or OS keychain. It supports Linux CLI-only deployment and noninteractive Windows Task Scheduler operation, with Node.js 22.12+.
+
+```sh
+node scripts/vector-server.cjs serve --config /absolute/private/server.json
+```
+
+Server settings/state are separate from desktop data. Credentials come from private files protected by OS access controls; these are not desktop-keychain ciphertext. Startup is cache-only and retains dedicated read-only DB connections, Bearer authentication and HTTPS for LAN binding. See [installation, systemd, Task Scheduler and shutdown](docs/VECTOR_SERVER.md). GitHub Releases also includes the dedicated server source ZIP.
+
+### AI configuration, offline models and regeneration
+
+- **AI configuration:** prepare a request from your goal and real column definitions, validate the structured JSON answer, review differences and explicitly adopt an unsaved screen draft. External AI chats use the same request/answer files. Adoption does not save profiles, execute SQL/DDL, generate embeddings, commit or start the API.
+- **Offline model transfer:** prepare the model on an online MonaBase PC, copy the complete configured cache and select its root on the offline machine. Include ONNX weights, tokenizer/configuration files and `monabase-model.json`; an ONNX file alone is insufficient. There is no special ZIP-import button. Normal generation/search/API startup are cache-only. DB connectivity and, for Node deployment, target-OS runtime dependencies must be prepared separately.
+- **Pinned conversion:** the model is `Xenova/multilingual-e5-small` at revision `761b726dd34fb83930e26aab4e9ac3899aa1fa78`. Registered text and queries must use the same model revision and matching conversion rules. Matching dimensions alone does not make different models compatible. Model preparation fetches this fixed revision; it does not upgrade to upstream latest.
+- **Regeneration:** the GUI preview handles the first five documents; a new batch job handles the full source. Managed collections skip unchanged text/model/chunk definitions. There is no force-all regeneration button, arbitrary model/revision picker or automatic migration. Another model/revision requires compatible application and profile-migration support first.
+
+To retain the serving collection, **record baseline results → create a new profile and separate collection → inspect a preview → start a new batch → compare the same questions by source document → review indexes → stop the API and change published profiles → restart**. DDL may implicitly commit and batches commit independently. Keep a tested old deployment for rollback. Chunk IDs change with a new profile: inspect `SOURCE_ID`/content rather than blindly reusing old ID expectations. For a future model revision change, follow the compatible release's migration procedure first.
+
+[Online guide](https://eijiikemura.github.io/monabase/guides/vector-search/) / [Detailed behavior](docs/VECTOR_SEARCH.md) / [Standalone API operations](docs/VECTOR_SERVER.md)

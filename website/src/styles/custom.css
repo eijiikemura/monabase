@@ -166,3 +166,7 @@ header.header { backdrop-filter: blur(16px); }
 .video-tutorial-actions .button { display: inline-flex; align-items: center; gap: .65rem; }
 .video-tutorial-actions > a:not(.button) { font-size: .85rem; }
 @media (max-width: 49.99rem) { .landing .video-tutorial-note { align-items: flex-start; flex-direction: column; } .video-tutorial-actions { width: 100%; } .video-tutorial-actions .button { white-space: normal; } }
+
+/* Keep the four vector workflows balanced without changing other feature grids. */
+.vector-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 38rem) { .vector-feature-grid { grid-template-columns: 1fr; } }

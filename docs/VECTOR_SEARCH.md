@@ -37,7 +37,16 @@ Profiles carry model revision, normalization, pooling and chunk configuration. M
 8. Compare exact and approximate results. Exact PostgreSQL search deliberately uses an expression that is not an ANN index ordering. Reported recall is overlap against this query's exact result set, not a general relevance score. Inspect actual execution plans with **Explain execution plan**.
 9. Save independent search cases with query text and expected IDs. Empty expected IDs require an actually empty result. Export profiles/cases as JSON into a user-chosen Git workspace for normal Git review/commit. No credentials or vectors are included in exported profiles.
 
-The **AI assistance** tab previews the profile/query/validation context before the user opens the existing assistant. Suggestions are advisory and are never executed automatically. Without configured AI, export the same JSON context for an external chat. Profile names, schema names and query text can be sensitive: review the preview before sharing it. Actual paid requests remain explicit user actions.
+The **AI assistance** tab prepares configuration proposals that can be applied to the screen:
+
+1. Select the target and source in Configuration, then enter your goal in AI assistance. **Prepare AI request** reads only column definitions through the existing background metadata connection. It does not read sample document rows. Including the displayed index/validation details is optional and off by default.
+2. Review the full request, which includes the selected profile, available column names/types and the required response JSON template. In-app sending requires explicit consent and configured AI. Alternatively, save **vector-ai-request.txt**, give it to an external AI chat and save the answer as JSON. Saving a file does not transmit it.
+3. Open the answer JSON or paste it and choose **Validate answer**. Both routes use the same strict `monabase-vector-ai`, version 1 contract. The request fingerprint binds the answer to the selected profile, column definitions, current query/index settings, requirements and optional evidence. With the same context and requirements, an offline answer can be reopened after restarting. Changed contexts require a new request.
+4. Inspect the before/after table and explicitly consent, then choose **Apply to screen**. Configuration settings, textual search/filter settings and index parameters become an **unsaved draft**. Save the profile and run searches separately. For external embeddings, the numeric query and generation parameters are preserved.
+
+Allowed changes include distance, search mode/result limit, local-model chunk/overlap/batch sizes, known textual columns, return columns, collection source text columns, query/filters and HNSW parameters. AI cannot change the connection, profile identity, database/schema/table, unique key/vector column, source identity, mode, model or dimensions; it cannot invent columns. File inputs use only the selected text fields. Answer/import size is limited to 256 KiB, with bounded numeric ranges and filters. No SQL or execution fields are accepted. Invalid or mismatched answers cannot be adopted; editing requirements clears previous proposals. Leaving the tab cancels pending AI requests and late answers are ignored.
+
+Adoption does not save profiles, create tables/indexes, generate embeddings, commit/roll back, start jobs/API services or download models. Changing text/distance/chunk settings can require regeneration and independent relevance testing. API/server/model settings and validation-case expectations are not AI-configurable. Names, requirements and query text can still be sensitive: review before sharing. Paid AI requests remain explicit user actions; normal tests use simulated answers.
 
 ## Storage and settings
 
@@ -74,6 +83,20 @@ Headless mode opens no BrowserWindow. It uses saved credentials, already trusted
 
 Linux x64 AppImage/tar.gz distribution and display/credential prerequisites are covered in [Linux distribution](LINUX_DISTRIBUTION.md). No-window mode still runs Electron and does not make the application a standalone daemon.
 
+## Standalone Node.js server (no desktop required)
+
+For Linux CLI-only machines or Windows Task Scheduler tasks running without an interactive logon, use the **separate Node.js server** rather than the Electron flags described above:
+
+```sh
+node scripts/vector-server.cjs init --directory /absolute/new/private-config
+# Edit/import the profile, connection and private secret files; prepare/copy the pinned model.
+node scripts/vector-server.cjs check --config /absolute/new/private-config/server.json
+node scripts/vector-server.cjs serve --config /absolute/new/private-config/server.json
+node scripts/vector-server.cjs stop --config /absolute/new/private-config/server.json
+```
+
+This entry point does not import Electron or use OS desktop credentials. It uses a separate private configuration/state directory, protected secret files, the same pinned CPU model and the same authenticated read-only search API. Ordinary startup is cache-only. An explicit `prepare-model` command is available for initial download. See [standalone installation, Linux systemd and Windows Task Scheduler](VECTOR_SERVER.md). Node.js 22.12+ must be installed; the server source ZIP is attached by the trusted release workflow with checksums and provenance. The legacy Electron batch/no-window modes and their display/keychain restrictions remain unchanged.
+
 ## Search API
 
 Disabled by default. Enable it, publish selected **local-model** profiles, generate an API key, and start it under **Settings → Search API**. Alternatively run:
@@ -99,3 +122,17 @@ API enabled settings do not cause a GUI startup to listen automatically: use Sta
 See [Testing](TESTING.md#vector-search-tests). Tests are split between ordinary validation/security/lifecycle tests, isolated native DB tests, cache-only real-model tests and Electron UI tests. Windows execution and Developer ID distribution signing of the new native runtime still require target-platform release validation; a successful macOS development inference does not prove those environments.
 
 References: [pgvector](https://github.com/pgvector/pgvector), [Oracle AI Vector Search](https://docs.oracle.com/en/database/oracle/oracle-database/26/vecse/), [Transformers.js pipelines](https://huggingface.co/docs/transformers.js/api/pipelines), [Electron utilityProcess](https://www.electronjs.org/docs/latest/api/utility-process).
+
+## Offline transfer and model consistency
+
+Prepare the pinned model on an internet-connected MonaBase PC. Copy the entire configured cache root, preserving `Xenova/multilingual-e5-small/REVISION/`, tokenizer/configuration files, ONNX weights and `monabase-model.json`. Select that root in Vector model settings and apply, or set the Node server cacheDirectory. Do not rerun online preparation on the offline PC. Ordinary loading checks the receipt/hash values and never downloads. There is no dedicated model ZIP importer. DB connectivity is still required. Node/target-OS native dependencies must also be prepared before air-gapped deployment; model weights can move between OSes, native node_modules cannot.
+
+The fixed model revision is `761b726dd34fb83930e26aab4e9ac3899aa1fa78`. Documents and queries must use the same model revision and matching conversion rules (CPU/q8, mean pooling, normalization, and the model-specific passage:/query: prefixes). Equal dimensions alone do not make different models compatible. Model preparation never follows upstream latest automatically. Arbitrary model/revision selection and automated profile/model migration are not implemented.
+
+## Regenerating registered text vectors
+
+For the current model, generation preview re-embeds the first five documents and applies them only after an explicit action followed by manual Commit. A newly named batch processes the source in bounded, independently committed groups. Existing-column mode regenerates nonempty documents; managed collections skip unchanged text/model/chunk fingerprints. There is no force-all button. A changed profile cannot resume an old checkpoint.
+
+For a safe replacement, record the old profile/source/model and representative query results, keep the old serving collection, then create a **new profile ID and separate collection table**. Review DDL (implicit commits can occur), inspect/apply/commit a preview, save and run a new batch ID. Compare the same questions by SOURCE_ID/content: generated chunk IDs include the profile identity and cannot be blindly reused as old expectations. Review/create new indexes as needed, stop the API, select the new published profile and restart. Keep the old tested deployment/profile for rollback. The API uses a startup snapshot, not live-edited profiles.
+
+This separate-destination procedure works for current-model text/chunk changes. A future model/revision change first requires a compatible MonaBase release and supported profile migration; rewriting revision strings or replacing cached files alone is unsupported and may make profiles unreadable. Follow that release's migration instructions before regenerating with a new model. No model switcher or automatic side-by-side migration is implied by this guide.

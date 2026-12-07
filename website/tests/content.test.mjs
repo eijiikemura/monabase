@@ -234,8 +234,8 @@ test('Every vector tab has a detailed table whose rows are retained in the gener
   for (const locale of ['en', 'ja']) {
     const page = siteContent(translator(locale)).pages.find(p => p.slug === 'vector-search');
     const detailed = page.sections.filter(section => section.tables?.length);
-    assert.equal(detailed.length,9);
-    assert.equal(detailed.reduce((n,section)=>n+section.tables[0].rows.length,0),94);
+    assert.equal(detailed.length,12);
+    assert.equal(detailed.reduce((n,section)=>n+section.tables[0].rows.length,0),118);
     const generated = fs.readFileSync(path.join(root,'src/content/docs',locale==='ja'?'ja':'','guides/vector-search.mdx'),'utf8');
     for (const section of detailed) for (const table of section.tables) {
       assert.equal(table.headers.length,3);
@@ -243,4 +243,14 @@ test('Every vector tab has a detailed table whose rows are retained in the gener
       for (const row of table.rows) { assert.equal(row.length,3); assert.ok(row.every(cell=>cell.trim())); assert.ok(generated.includes(row[0].replaceAll('|','\\|'))); }
     }
   }
+});
+
+test('Vector guides distinguish offline transfer, fixed model compatibility, regeneration limits and standalone API operation',()=>{
+ for(const locale of ['en','ja']){
+  const page=siteContent(translator(locale)).pages.find(p=>p.slug==='vector-search');
+  const text=JSON.stringify(page);
+  for(const required of ['761b726dd34fb83930e26aab4e9ac3899aa1fa78','monabase-model.json','vector-ai-request.txt','SOURCE_ID','Node.js 22.12','vector-server.cjs','cacheDirectory']) assert.ok(text.includes(required),locale+': '+required);
+  assert.equal(page.sections.filter(s=>s.tables?.length).length,12);
+  assert.ok(text.includes('monabase/blob/main/docs/VECTOR_SERVER.md'));
+ }
 });

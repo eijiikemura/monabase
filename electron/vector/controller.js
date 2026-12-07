@@ -4,8 +4,8 @@
 const { randomUUID } = require('node:crypto');
 const { createVectorStore } = require('./store'), { createModelHost } = require('./modelHost'), { createVectorService } = require('./service'), { startVectorApi } = require('./apiServer'), { runJob } = require('./jobs');
 const { profile, fail } = require('./profile');
-function createVectorController({ directory, vault, fork, getConnection, createClient }) {
-    const store = createVectorStore(directory, vault);
+function createVectorController({ directory, vault, fork, getConnection, createClient, store: suppliedStore }) {
+    const store = suppliedStore || createVectorStore(directory, vault);
     let model, api, apiModel;
     const jobs = new Map();
     const newModel = () => { const s = store.settings(); return createModelHost({ fork, cacheDirectory: s.cacheDirectory, timeoutMs: s.workerTimeoutSeconds * 1000 }); };
@@ -97,13 +97,13 @@ function createVectorController({ directory, vault, fork, getConnection, createC
         shutdown: async () => { for (const name of jobs.keys())cancelJob(name); await Promise.allSettled([...jobs.values()].map(j => j.promise)); await stopApi(); service.clear(); },
         get running() { return Boolean(api || jobs.size || model?.busy); } };
 }
-function clientFactory({ connections, createSshHostVerifier }) {
+function clientFactory({ connections, createSshHostVerifier, driverOptions = {} }) {
     const snapshot = p => connections.load().find(c => c.name === p.connectionName);
     const create = async (p, options = {}) => {
         const c = options.configSnapshot || snapshot(p);
         if (!c || c.unavailableCredentials?.length || !['oracle', 'postgresql', 'postgres'].includes(c.dbType) || (c.dbType === 'postgres' ? 'postgresql' : c.dbType) !== p.dbType)
             fail('The saved connection is missing, locked or belongs to another DB type.');
-        const Driver = require(p.dbType === 'oracle' ? '../oracle/oracleClient' : '../postgres/postgresClient'), client = new Driver({ createSshHostVerifier });
+        const Driver = require(p.dbType === 'oracle' ? '../oracle/oracleClient' : '../postgres/postgresClient'), client = new Driver({ ...driverOptions, createSshHostVerifier });
         try {
             await client.connect({ ...c, readonly: options.readonly === true, queryTimeout: options.queryTimeout ?? 120 });
             return client;

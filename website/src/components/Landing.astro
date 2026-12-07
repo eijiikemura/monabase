@@ -55,7 +55,7 @@ const protections = [
   </section>
   <section class="feature-section" aria-labelledby="vector-title">
     <h2 id="vector-title">{ui.vector_title}</h2><DbBadges databases={['oracle','postgresql']} label={ui.db_support}/><p class="section-intro">{ui.vector_intro}</p>
-    <div class="feature-grid">{[{title:ui.vector_local_title,body:ui.vector_local_body},{title:ui.vector_search_title,body:ui.vector_search_body},{title:ui.vector_batch_title,body:ui.vector_batch_body}].map(feature=><article class="feature-card"><h3>{feature.title}</h3><p>{feature.body}</p><a href={sitePath(locale,'guides/vector-search')}>{ui.learn_more} →</a></article>)}</div>
+    <div class="feature-grid vector-feature-grid">{[{title:ui.vector_local_title,body:ui.vector_local_body},{title:ui.vector_search_title,body:ui.vector_search_body},{title:ui.vector_batch_title,body:ui.vector_batch_body},{title:ui.vector_ai_title,body:ui.vector_ai_body}].map(feature=><article class="feature-card"><h3>{feature.title}</h3><p>{feature.body}</p><a href={sitePath(locale,'guides/vector-search')}>{ui.learn_more} →</a></article>)}</div>
     <Screenshot locale={locale} name="vector-search" alt={ui.vector_search_title} caption={ui.vector_intro} />
   </section>
   <section class="feature-section" aria-labelledby="validation-title">

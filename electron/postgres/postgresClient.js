@@ -12,7 +12,6 @@ const { Client, types } = require('pg');
 const { randomUUID } = require('node:crypto');
 const { scanSql } = require('../services/sqlTokens');
 const { bindSql, classifySql } = require('./sqlText');
-const { app } = require('electron');
 const SshClient = require('ssh2').Client; 
 const net = require('net');               
 
@@ -35,7 +34,9 @@ function resolveLocalhost(hostStr) {
 }
 
 class PostgresClient {
-  constructor({ createSshHostVerifier = () => () => false } = {}) {
+  constructor({ createSshHostVerifier = () => () => false, isPackaged = () => require('electron').app.isPackaged, logger = console } = {}) {
+    this.isPackaged = isPackaged;
+    this.logger = logger;
     this.createSshHostVerifier = createSshHostVerifier;
     this.client = null;
     this.metaClient = null;
@@ -87,7 +88,7 @@ class PostgresClient {
       this.sshClient.on('ready', () => {
         this.sshServer = net.createServer((sock) => {
           sock.setKeepAlive(true, 5000); 
-          sock.on('error', (sockErr) => { console.error('Local Socket Error:', sockErr); });
+          sock.on('error', (sockErr) => { this.logger.error('Local Socket Error:', sockErr); });
 
           const targetDbHost = config.host || '127.0.0.1';
 
@@ -95,12 +96,12 @@ class PostgresClient {
             '127.0.0.1', sock.remotePort, targetDbHost, parseInt(config.port, 10) || 5432,
             (err, stream) => {
               if (err) {
-                console.error(t("ssh_tunnel_error_forwarding_to_failed_details", { value0: targetDbHost, value1: err.message }));
+                this.logger.error(t("ssh_tunnel_error_forwarding_to_failed_details", { value0: targetDbHost, value1: err.message }));
                 sock.end(); return;
               }
               sock.pipe(stream);
               stream.pipe(sock);
-              stream.on('error', (streamErr) => { console.error('SSH Stream Error:', streamErr); sock.end(); });
+              stream.on('error', (streamErr) => { this.logger.error('SSH Stream Error:', streamErr); sock.end(); });
             }
           );
         });
@@ -158,8 +159,8 @@ class PostgresClient {
       this.client = new Client(baseClientConfig);
       this.metaClient = new Client({ ...baseClientConfig, query_timeout: 120000, statement_timeout: 120000 });
 
-      this.client.on('error', (err) => { console.error('PostgreSQL Main Client Error:', err.message); this.disconnect(); });
-      this.metaClient.on('error', (err) => { console.error('PostgreSQL Meta Client Error (Non-fatal):', err.message); });
+      this.client.on('error', (err) => { this.logger.error('PostgreSQL Main Client Error:', err.message); this.disconnect(); });
+      this.metaClient.on('error', (err) => { this.logger.error('PostgreSQL Meta Client Error (Non-fatal):', err.message); });
       await this.client.connect();
       await this.metaClient.connect(); 
       if (this.isReadonly) {
@@ -170,7 +171,7 @@ class PostgresClient {
       try {
         for (let i = 0; i < this.BG_POOL_SIZE; i++) {
           const bgCli = new Client({ ...baseClientConfig, query_timeout: 120000, statement_timeout: 120000 });
-          bgCli.on('error', (err) => { console.error(`PostgreSQL BG Client [${i + 1}] Error:`, err.message); });
+          bgCli.on('error', (err) => { this.logger.error(`PostgreSQL BG Client [${i + 1}] Error:`, err.message); });
           this.bgPool.push({
             id: i + 1,
             client: bgCli,
@@ -180,7 +181,7 @@ class PostgresClient {
           if (this.isReadonly) await bgCli.query('SET default_transaction_read_only = on');
         }
       } catch (bgErr) {
-        console.warn("[PostgresClient] Background pool creation failed, proceeding with main connection:", bgErr);
+        this.logger.warn("[PostgresClient] Background pool creation failed, proceeding with main connection:", bgErr);
         for (const bg of this.bgPool) {
           try { await bg.client.end(); } catch { /* Already failed connections may reject cleanup. */ }
         }
@@ -420,11 +421,11 @@ class PostgresClient {
     let readOnlyTransaction = false;
 
     try {
-      if (!app.isPackaged) {
+      if (!this.isPackaged()) {
         const label = activeClientObj.id === 'MAIN' ? '[PostgresClient Main Execute]' : `[PostgresClient BG Execute - Pool ID: ${activeClientObj.id}]`;
-        console.log(`\n${label}`);
+        this.logger.log(`\n${label}`);
         // Do not log SQL text; it can contain credentials or production data.
-        console.log('[postgres] Executing SQL.');
+        this.logger.log('[postgres] Executing SQL.');
       }
 
       const { text: pgSql, values: pgValues } = bindSql(sqlText, binds);

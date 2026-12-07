@@ -7,7 +7,6 @@ const { randomBytes } = require('node:crypto');
 const { t } = require('../i18n');
 const { isReadOnlySql } = require('../services/readOnlySql');
 const { connectVerifiedSsh } = require('../services/sshHostKeys');
-const { app } = require('electron');
 const { getCurrentSettings } = require('../services/settings');
 
 const oracledb = require('oracledb');
@@ -101,7 +100,9 @@ function resolveLocalhost(hostStr) {
 }
 
 class OracleClient {
-  constructor({ createSshHostVerifier = () => () => false } = {}) {
+  constructor({ createSshHostVerifier = () => () => false, isPackaged = () => require('electron').app.isPackaged, logger = console } = {}) {
+    this.isPackaged = isPackaged;
+    this.logger = logger;
     this.createSshHostVerifier = createSshHostVerifier;
     this.connection = null;
     this.managedSessions = new Map();
@@ -155,7 +156,7 @@ class OracleClient {
         this.sshServer = net.createServer((sock) => {
           sock.setKeepAlive(true, 10000); 
 
-          sock.on('error', (sockErr) => { console.error('Local Socket Error:', sockErr); });
+          sock.on('error', (sockErr) => { this.logger.error('Local Socket Error:', sockErr); });
 
           const targetDbHost = config.host || '127.0.0.1';
 
@@ -164,14 +165,14 @@ class OracleClient {
             targetDbHost, parseInt(config.port, 10) || 1521,
             (err, stream) => {
               if (err) {
-                console.error(t("ssh_tunnel_error_forwarding_to_failed_details", { value0: targetDbHost, value1: err.message }));
+                this.logger.error(t("ssh_tunnel_error_forwarding_to_failed_details", { value0: targetDbHost, value1: err.message }));
                 this.lastSshError = new Error(t("forwarding_from_the_jump_server_to_was_refused_details", { value0: targetDbHost, value1: err.message }));
                 sock.end();
                 return;
               }
               sock.pipe(stream);
               stream.pipe(sock);
-              stream.on('error', (streamErr) => { console.error('SSH Stream Error:', streamErr); sock.end(); });
+              stream.on('error', (streamErr) => { this.logger.error('SSH Stream Error:', streamErr); sock.end(); });
             }
           );
         });
@@ -276,7 +277,7 @@ class OracleClient {
           });
         }
       } catch (bgErr) {
-        console.warn("[OracleClient] Background pool creation failed:", bgErr);
+        this.logger.warn("[OracleClient] Background pool creation failed:", bgErr);
         for (const bg of this.bgPool) {
           try { await bg.conn.close(); } catch { /* Already failed connections may reject cleanup. */ }
         }
@@ -710,11 +711,11 @@ class OracleClient {
           restoreContainer = true;
         }
       }
-      if (!app.isPackaged) {
+      if (!this.isPackaged()) {
         const label = activeConnObj.id === 'MAIN' ? '[OracleClient Main Execute]' : `[OracleClient BG Execute - Pool ID: ${activeConnObj.id}]`;
-        console.log(`\n${label}`);
+        this.logger.log(`\n${label}`);
         // Do not log SQL text; it can contain credentials or production data.
-        console.log('[oracle] Executing SQL.');
+        this.logger.log('[oracle] Executing SQL.');
       }
 
       updateCurrentSettings();

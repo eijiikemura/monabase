@@ -11,6 +11,7 @@ draft, not a public release. It does not run on pushes, tags or PRs. Its files a
 | Windows portable | x64 | `MonaBase-1.0.0-win-x64-Portable.exe` |
 | Linux AppImage | x64 | `MonaBase-1.0.0-linux-x86_64.AppImage` |
 | Linux archive | x64 | `MonaBase-1.0.0-linux-x64.tar.gz` |
+| Standalone vector server source | Node.js; install target-OS dependencies | `MonaBase-1.0.0-vector-server-node-source.zip` |
 
 1. Review and commit the release source, set `package.json` and the root package
    entry in `package-lock.json` to the same version, and push to the default branch.
@@ -22,8 +23,8 @@ draft, not a public release. It does not run on pushes, tags or PRs. Its files a
    moved, prepare a new reviewed version/tag instead. Forks and other branches
    cannot pass the workflow's initial guard.
 4. Wait for tests, OS builds, package verification, provenance generation and
-   verification to succeed. The workflow checks the two Windows and two Linux filenames, generates
-   `SHA256SUMS`, attests the downloads and checksum file, and attaches all five to
+   verification to succeed. The workflow checks the two Windows, two Linux and Node server source filenames, generates
+   `SHA256SUMS`, attests the downloads and checksum file, and attaches all six to
    the draft. It rechecks the tag's commit before creating the draft.
 5. Open **Releases**, review the draft, replace its notes, download and test the
    files on the target systems using the manual checks below. Mark prereleases

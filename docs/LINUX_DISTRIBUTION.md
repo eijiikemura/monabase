@@ -43,6 +43,10 @@ These modes create no application window, but still start Electron. A display se
 
 Prepare the local model explicitly before scheduling. The API is off by default, requires a Bearer token and published profiles, and uses dedicated read-only DB connections. Bind loopback by default; explicit LAN access requires HTTPS. See [Vector search](VECTOR_SEARCH.md) for DB minimum versions, profile preparation, security limits and checkpoint recovery.
 
+## CLI-only API servers
+
+The separate [Node.js vector server](VECTOR_SERVER.md) runs without Electron, Xvfb, a session bus or an unlocked desktop keyring. Use `node scripts/vector-server.cjs serve --config /absolute/server.json`; install Node.js 22.12+ and target-OS dependencies first. It uses private secret files and separate server state, never the desktop credentials. Linux systemd and Windows noninteractive Task Scheduler instructions are provided in that guide. The display restrictions above apply to the **Electron executable**, not this Node.js entry point.
+
 ## Release verification
 
 CI builds/verifies the unpacked Linux app. Prepare release runs the ordinary tests on Ubuntu 24.04, builds both formats, checks their names/count and attaches provenance and checksums. These automated checks do not replace target-system runtime tests:

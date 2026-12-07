@@ -89,6 +89,7 @@ app.whenReady().then(async () => {
                 await wait("document.body.textContent.includes(" + JSON.stringify(w.vector_target_table) + ")");
                 await js(`(()=>{const row=document.getElementById('schema-test');if(row&&row.getAttribute('aria-expanded')!=='true')row.click();return true})()`);await wait("document.body.textContent.includes("+JSON.stringify(w.vector_columns)+")");await click('[data-sidebar-row]',w.vector_columns);await wait("document.body.textContent.includes('documents.embedding')");await click('[data-sidebar-row]','documents.embedding');await enter(w.vector_target_table, 'documents');
                 await click('button', w.vector_load_columns);
+                await wait(`(()=>{const l=[...document.querySelectorAll('label')].find(e=>e.getBoundingClientRect().width>0&&e.textContent===${JSON.stringify(w.vector_key_column)});return l&&document.getElementById(l.htmlFor)?.textContent==='id'})()`);
                 await js(`(()=>{const l=[...document.querySelectorAll('label')].find(e=>e.textContent===${JSON.stringify(w.vector_use_local_model)});l.querySelector('input').click();return true})()`);
                 await click('button', w.save);
                 await wait("document.body.textContent.includes(" + JSON.stringify(w.vector_profile_saved) + ")");
@@ -108,13 +109,37 @@ app.whenReady().then(async () => {
                 await click('[aria-label=vector-workbench-tabs] [role=tab]', w.vector_api_settings);
                 await wait("document.body.textContent.includes(" + JSON.stringify(w.vector_api_key_missing) + ")");
                 assert.equal(await js("[...document.querySelectorAll('button')].find(e=>e.textContent===" + JSON.stringify(w.vector_api_start) + ").disabled"), true);
-                console.log(db + ' ' + language + ': vector window, preview/apply, search and disabled API verified.');
+                await click('[aria-label=vector-workbench-tabs] [role=tab]', w.vector_ai_assistance);
+                await enter(w.vector_ai_requirements, 'Search database documentation; return 25 results.');
+                await click('button', w.vector_ai_prepare);
+                await wait("Array.from(document.querySelectorAll('label')).some(e=>e.textContent===" + JSON.stringify(w.vector_ai_preview) + ")");
+                const requestText = await js(`(()=>{const l=[...document.querySelectorAll('label')].find(e=>e.textContent===${JSON.stringify(w.vector_ai_preview)});return document.getElementById(l.htmlFor).value})()`);
+                const proposal = JSON.parse(requestText.slice(requestText.indexOf('{\n'))).responseTemplate;
+                const invalid = { ...proposal, requestId: 'wrong-request' };
+                await enter(w.vector_ai_answer, JSON.stringify(invalid));
+                await click('button', w.vector_ai_validate);
+                await wait('document.body.textContent.includes(' + JSON.stringify(w.vector_ai_stale) + ')');
+                proposal.settings.maxResults = 25; proposal.search.query = 'database documentation';
+                proposal.index.m = 24; proposal.index.efConstruction = 96;
+                const beforeAiSearches = searches, beforeAiWrites = applied, beforeSaved = JSON.stringify(profiles);
+                await js(`(()=>{const b=[...document.querySelectorAll('input[type=file]')].find(e=>e.closest('label')?.textContent.includes(${JSON.stringify(w.vector_ai_import)}));if(!b)throw Error('Missing answer import');const d=new DataTransfer();d.items.add(new File([${JSON.stringify(JSON.stringify(proposal))}],'answer.json',{type:'application/json'}));b.files=d.files;b.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
+                await wait('document.body.textContent.includes(' + JSON.stringify(w.vector_ai_accept) + ')');
+                assert.equal(await js("[...document.querySelectorAll('button')].find(e=>e.textContent===" + JSON.stringify(w.vector_ai_apply) + ").disabled"), true);
+                await js(`(()=>{const l=[...document.querySelectorAll('label')].find(e=>e.textContent===${JSON.stringify(w.vector_ai_accept)});l.querySelector('input').click();return true})()`);
+                await click('button', w.vector_ai_apply);
+                await wait('document.body.textContent.includes(' + JSON.stringify(w.vector_ai_applied) + ')');
+                assert.equal(searches, beforeAiSearches); assert.equal(applied, beforeAiWrites); assert.equal(JSON.stringify(profiles), beforeSaved);
+                assert.equal(await js(`(()=>{const l=[...document.querySelectorAll('label')].find(e=>e.textContent===${JSON.stringify(w.vector_result_limit)});return document.getElementById(l.htmlFor).value})()`), '25');
+                await click('[aria-label=vector-workbench-tabs] [role=tab]', w.vector_search);
+                assert.equal(await js(`(()=>{const l=[...document.querySelectorAll('label')].find(e=>e.textContent===${JSON.stringify(w.vector_query_text)});return document.getElementById(l.htmlFor).value})()`), 'database documentation');
+                console.log(db + ' ' + language + ': vector window, preview/apply, search, disabled API and reviewed AI JSON draft verified.');
             }
         assert.deepEqual(errors.filter(e => !e.includes('No handler registered')), []);
     }
     catch (e) {
         exit = 1;
         console.error(e.stack);
+        if (win && !win.isDestroyed()) console.error('Vector UI diagnostic', await js("JSON.stringify({alerts:[...document.querySelectorAll('[role=alert]')].map(e=>e.textContent),tabs:[...document.querySelectorAll('[role=tab][aria-selected=true]')].map(e=>e.textContent)})"));
         console.error(errors);
     }
     finally {
