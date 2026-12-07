@@ -26,6 +26,18 @@ test('Standalone runtime and both drivers load under Node while Electron imports
  const child=spawnSync(process.execPath,['-e',`const M=require('node:module'),original=M._load;M._load=function(name,...args){if(name==='electron')throw Error('Electron forbidden');return original.call(this,name,...args)};require('./electron/vector/nodeRuntime');require('./electron/oracle/oracleClient');require('./electron/postgres/postgresClient');`],{cwd:path.resolve(__dirname,'..'),encoding:'utf8',windowsHide:true});
  assert.equal(child.status,0,child.stderr);
 });
+test('Windows ACL checks discard inherited PowerShell Core module paths without weakening failures',()=>{
+ const vm=require('node:vm'),calls=[],sandbox={module:{exports:{}},process:{platform:'win32',env:{PSModulePath:'core-modules',PSMODULEPATH:'another-core-path',SystemRoot:'C:\\Windows'}}};
+ let status=0;
+ sandbox.require=name=>name==='node:child_process'?{spawnSync:(...args)=>{calls.push(args);return{status};}}:name==='./profile'?require('../electron/vector/profile'):require(name);
+ vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../electron/vector/nodeFiles.js'),'utf8'),sandbox);
+ sandbox.module.exports.privateAccess('temporary.secret',{isSymbolicLink:()=>false});
+ assert.equal(calls[0][0],'powershell.exe');
+ const env=calls[0][2].env;
+ assert.ok(!Object.keys(env).some(key=>key.toUpperCase()==='PSMODULEPATH'));
+ assert.equal(env.SystemRoot,'C:\\Windows');assert.equal(env.MONABASE_ACL_PATH,'temporary.secret');
+ status=1;assert.throws(()=>sandbox.module.exports.privateAccess('temporary.secret',{isSymbolicLink:()=>false}),/Private file access/);
+});
 test('Private server configuration resolves references without desktop credentials, preserves secret whitespace and rejects unknown fields',t=>{
  const f=fixture(t),c=loadNodeConfig(f.file);assert.equal(c.connections[0].password,'test-secret');assert.equal(c.profiles[0].id,'faq');assert.ok(c.apiKey.length>=32);
  assert.ok(!fs.readFileSync(f.file,'utf8').includes('test-secret'));
@@ -37,6 +49,12 @@ test('Server secret readers reject unsafe permissions, links, oversize and empty
  fs.writeFileSync(file,'');assert.throws(()=>secretFile(file));
  fs.writeFileSync(file,'x'.repeat(65537));assert.throws(()=>secretFile(file));
  fs.writeFileSync(file,'password');assert.throws(()=>readFile(file,{max:3}));
+ if(process.platform==='win32'){
+  const script="$ErrorActionPreference='Stop'; $p=$env:MONABASE_ACL_TEST_PATH; $a=Get-Acl -LiteralPath $p; $sid=[System.Security.Principal.SecurityIdentifier]::new('S-1-1-0'); $r=[System.Security.AccessControl.FileSystemAccessRule]::new($sid,'Read','Allow'); $a.AddAccessRule($r); Set-Acl -LiteralPath $p -AclObject $a";
+  const result=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',script],{encoding:'utf8',windowsHide:true,timeout:15000,env:{...Object.fromEntries(Object.entries(process.env).filter(([key])=>key.toUpperCase()!=='PSMODULEPATH')),MONABASE_ACL_TEST_PATH:file}});
+  assert.equal(result.status,0,result.stderr);
+  assert.throws(()=>secretFile(file),/Private file access/);
+ }
  if(process.platform!=='win32'){fs.chmodSync(file,0o644);assert.throws(()=>secretFile(file),/owner-only/);fs.chmodSync(file,0o600);const link=path.join(f.directory,'link');fs.symlinkSync(file,link);assert.throws(()=>secretFile(link));}
 });
 test('Server state is separate from desktop data and settings retain LAN/TLS safety',t=>{

@@ -7,7 +7,10 @@ const { fail } = require('./profile');
 const aclCheck = `$ErrorActionPreference='Stop'; $a=Get-Acl -LiteralPath $env:MONABASE_ACL_PATH; $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value; $ok=@($me,'S-1-5-18','S-1-5-32-544'); if($ok -notcontains $a.GetOwner([System.Security.Principal.SecurityIdentifier]).Value){exit 1}; foreach($r in $a.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier])){if($r.AccessControlType -eq 'Allow' -and (([int]$r.FileSystemRights -band 852031) -ne 0) -and $ok -notcontains $r.IdentityReference.Value){exit 1}}; exit 0`;
 function windowsAcl(file, protect = false) {
   const script = protect ? `$ErrorActionPreference='Stop'; $p=$env:MONABASE_ACL_PATH; $a=Get-Acl -LiteralPath $p; $a.SetAccessRuleProtection($true,$false); foreach($r in @($a.Access)){if($null -ne $r){[void]$a.RemoveAccessRuleSpecific($r)}}; $me=[System.Security.Principal.WindowsIdentity]::GetCurrent().User; $a.SetOwner($me); $r=New-Object System.Security.AccessControl.FileSystemAccessRule($me,'FullControl','ContainerInherit,ObjectInherit','None','Allow'); $a.AddAccessRule($r); Set-Acl -LiteralPath $p -AclObject $a;` : aclCheck;
-  const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, encoding: 'utf8', timeout: 15000, env: { ...process.env, MONABASE_ACL_PATH: file }, stdio: ['ignore', 'pipe', 'pipe'] });
+  // Windows PowerShell must not load PowerShell Core modules inherited from pwsh.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== 'PSMODULEPATH'));
+  env.MONABASE_ACL_PATH = file;
+  const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, encoding: 'utf8', timeout: 15000, env, stdio: ['ignore', 'pipe', 'pipe'] });
   if (result.status !== 0) fail('Private file access is required. Restrict the ACL to the task account, SYSTEM and Administrators.');
 }
 function privateAccess(file, stat = fs.lstatSync(file)) {

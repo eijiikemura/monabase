@@ -2542,7 +2542,7 @@ Do not add `--volumes` or reset other Docker data as part of normal testing. Rep
 
 ### Standalone Node vector runtime
 
-`node --test tests/vector-node.test.cjs` covers CLI validation, blocked Electron imports, private files/ACLs, secret references, isolated state, pinned SSH keys, actual Node child-process IPC and source-bundle allowlisting. It runs on all existing CI package OSes, including Windows; the package job also builds and invokes the server source bundle. This is not a Windows Task Scheduler policy/logoff test.
+`node --test tests/vector-node.test.cjs` covers CLI validation, blocked Electron imports, private files/ACLs, secret references, isolated state, pinned SSH keys, actual Node child-process IPC and source-bundle allowlisting. It runs on all existing CI package OSes, including Windows; the package job also builds and invokes the server source bundle. The Windows preflight also isolates Windows PowerShell from inherited PowerShell Core module paths and rejects secret files readable by Everyone. This is not a Windows Task Scheduler policy/logoff test.
 
 With the dedicated fixtures and an already prepared cache, run:
 
