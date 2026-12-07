@@ -20,7 +20,7 @@ async function mysqlIndex(invoke, overrides = {}) {
   const props = { schema: 'mb_test', active: true, busy: false, readonly: false, theme: 'light', setBusy() {}, onState: value => states.push(value), onChanged: value => changes.push(value), onDropped: () => changes.push('drop'), ...overrides }; let state;
   const render = () => state = h.render(() => controller.useMysqlIndex(props));
   const flush = async () => { for (let i = 0; i < 5; i++) { render(); h.commit(); await h.settle(); } return render(); };
-  const waitFor = async predicate => { const end = Date.now() + 12000; do { await flush(); if (predicate(state)) return state; await new Promise(resolve => setTimeout(resolve, 5)); } while (Date.now() < end); throw new Error('MySQL index state did not settle: ' + state.error); };
+  const waitFor = async predicate => { const end = Date.now() + 12000; do { await flush(); if (predicate(state)) { await flush(); if (predicate(state)) return state; } await new Promise(resolve => setTimeout(resolve, 5)); } while (Date.now() < end); throw new Error('MySQL index state did not settle: ' + state.error); };
   await flush(); return { get state() { return state; }, props, calls, changes, states, events, flush, waitFor, unmount: h.unmount, model, repository };
 }
 module.exports = { indexModules, mysqlIndex };
