@@ -37,8 +37,8 @@ ipcMain.handle('show-save-dialog', (_event, options) => ({ canceled: false, file
 ipcMain.handle('save-file', (_event, file, content) => { assert.ok([path.join(temporary, 'tuning_info.txt'),path.join(temporary, 'query-builder.json'),path.join(temporary, 'Crosstab_test.json')].includes(file)); if (file.endsWith('query-builder.json')) builderExport = content; else if (file.endsWith('Crosstab_test.json')) crossTabExport = content; else tuningExport = content; return { success: true }; });
 const state = {};
 const calls = [];
-let pending = false, tx = 'idle', completed = 0, pendingCancel;
-const trackedIpc = { handle(channel, handler) { ipcMain.handle(channel, async (...args) => { const result = await handler(...args); if (channel === 'execute-sql' || channel === 'explain-sql') completed++; return result; }); } };
+let pending = false, tx = 'idle', completed = 0, started = 0, pendingCancel;
+const trackedIpc = { handle(channel, handler) { ipcMain.handle(channel, async (...args) => { if (channel === 'execute-sql' || channel === 'explain-sql') started++; const result = await handler(...args); if (channel === 'execute-sql' || channel === 'explain-sql') completed++; return result; }); } };
 if (real) require('../../electron/ipc/database').registerDatabaseHandlers({ ipcMain: trackedIpc, state, getValidatedSettings: () => settings, t: key => key, createSshHostVerifier: options=>sshTestServer?sshTestServer.verify(options):()=>false });
 else {
   ipcMain.handle('begin-sql-batch', () => ({ success: true }));
@@ -105,7 +105,8 @@ async function resizeSplit(selector) {
   const roomDown = before.max - before.upper, roomUp = before.upper - before.min;
   const delta = roomDown >= 45 ? 45 : roomUp >= 45 ? -45 : roomDown > roomUp ? roomDown : -roomUp;
   assert.ok(Math.abs(delta) >= 20, 'The split fixture needs room for a meaningful drag.');
-  const completedBefore = completed;
+  // Count new requests: an earlier data refresh may complete after switching tabs.
+  const startedBefore = started;
   await js(`document.querySelector(${JSON.stringify(selector)}).querySelector('[role=separator][aria-orientation=horizontal]').dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true,cancelable:true,clientX:${before.x},clientY:${before.y}}));true`);
   await wait(`document.querySelector(${JSON.stringify(selector)}).querySelector('[role=separator][aria-orientation=horizontal]').getAttribute('data-resizing')==='true'`);
   await js(`window.dispatchEvent(new MouseEvent('mousemove',{clientY:${before.y + delta},clientX:${before.x},bubbles:true}));true`);
@@ -116,7 +117,7 @@ async function resizeSplit(selector) {
   assert.ok((after.lower - before.lower) * Math.sign(delta) < -15);
   await js(`document.querySelector(${JSON.stringify(selector)}).querySelector('[role=separator][aria-orientation=horizontal]').dispatchEvent(new KeyboardEvent('keydown',{key:${JSON.stringify(delta > 0 ? 'ArrowUp' : 'ArrowDown')},bubbles:true,cancelable:true}));true`);
   await wait(`(document.querySelector(${JSON.stringify(selector)}).querySelector('[data-split-upper]').getBoundingClientRect().height-${after.upper})*${Math.sign(delta)} < -10`);
-  assert.equal(completed, completedBefore, 'Resizing must not execute SQL.');
+  assert.equal(started, startedBefore, 'Resizing must not execute SQL.');
   return js(`document.querySelector(${JSON.stringify(selector)}).querySelector('[data-split-upper]').getBoundingClientRect().height`);
 }
 async function selectSidebarTable(name) {
