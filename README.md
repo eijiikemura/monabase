@@ -1,220 +1,230 @@
-**日本語** | [English](README.en.md)
+**English** | [日本語](README.ja.md)
 
-<p align="center"><img src="src/assets/icon.png" width="96" alt="MonaBaseのロゴ" /></p>
+<p align="center"><img src="src/assets/icon.png" width="96" alt="MonaBase logo" /></p>
 
 # MonaBase
 
-**Oracle Database**・**PostgreSQL**・**MySQL**に対応した、**AIネイティブなデスクトップ型データベースIDE**です。Electron、React、TypeScriptで開発しています。
+An **AI-native desktop database IDE** for **Oracle Database**, **PostgreSQL**, and **MySQL**, built with Electron, React, and TypeScript.
 
-ストアドプログラムの作成・修正、トレースに基づくデバッグ、SQL作成、SQLチューニング、テストデータ生成、回帰テストのケース作成をAIで支援します。**ストアドプログラムのソースとカスタムER図をGitで管理**し、変更内容を確認してから反映できます。さらに、メイン画面の**Commit／Rollbackによるトランザクション制御**と**読み取り専用接続モード**で、DBへの変更を意識した作業を支援します。
+Bring AI into stored-program coding, trace-based debugging, SQL creation, SQL tuning, test-data generation and regression test case creation. Keep **stored source and custom ER diagrams in Git**, review changes before applying them, and control pending database changes with **Commit/Rollback in the main window** and an optional **read-only connection mode**.
 
-**公式サイト：** [MonaBase](https://eijiikemura.github.io/monabase/ja/) · **マニュアル：** [日本語](https://eijiikemura.github.io/monabase/ja/guides/getting-started/) / [English](https://eijiikemura.github.io/monabase/guides/getting-started/) · **ダウンロード：** [GitHub Releases](https://github.com/eijiikemura/monabase/releases)（公開済みリリースの有無をご確認ください）
+**Website:** [MonaBase](https://eijiikemura.github.io/monabase/) · **Manual:** [English](https://eijiikemura.github.io/monabase/guides/getting-started/) / [日本語](https://eijiikemura.github.io/monabase/ja/guides/getting-started/) · **Download:** [GitHub Releases](https://github.com/eijiikemura/monabase/releases) (check published availability)
 
-## 機能をGIFで見る
+## Feature tour
 
-![日本語UIでSQL、Git差分、AI支援、トレース解析、ER図、データ作成、回帰テストを紹介](docs/screenshots/monabase-overview.ja.gif)
+![English UI tour of SQL, Git diffs, AI assistance, trace replay, ER diagrams, test-data generation and regression tests](docs/screenshots/monabase-overview.en.gif)
 
-約20秒・無音・ループ再生。架空データを使った実際の日本語UIを切り替え、画面の要点を拡大した紹介GIFです。連続した実操作の録画ではありません。[英語UIの紹介はこちら](README.en.md#feature-tour)。
+A silent, looping tour of real English UI captures with fictional data, using screen changes and close-ups (about 20 seconds). This is an animated overview, not a continuous recording of live operations. [See the Japanese UI tour](README.ja.md#機能をgifで見る).
 
-## 主な機能
+## Features
 
-- **6つのAIアシスタント。** ソース編集、トレース解析、SQL作成、チューニング、データ生成、回帰テストの各画面から、その作業に必要なコンテキストを用意してAIを利用できます。OpenAI互換のプロバイダーとモデルを選択できます。
-- **実行記録とAIを組み合わせたトレース解析。** プログラムの実行を記録し、ソース行や変数値を確認できます。AIは実行記録に基づく擬似ステップ実行を組み立てます。記録済みトレースの解析には、Oracleのライブな`DBMS_DEBUG`セッションを維持する必要がありません。
-- **ソースとER図のGitバージョン管理。** ストアド定義やカスタムER図の変更履歴を記録し、差分比較や過去の設計確認、履歴からの復旧SQLの参照ができます。
-- **トランザクション制御と本番環境を意識した安全機能。** 対応する画面でDMLを実行し、未確定のトランザクション状態を確認して、メイン画面から明示的にCommitまたはRollbackできます。読み取り専用接続、接続先を識別する色、操作前のレビューも誤操作のリスクを下げます。
-- データベースオブジェクトの参照・管理、SQLの作成・実行、実行計画の確認、結果編集、データのインポート／エクスポートに対応します。
-- 日本語と英語の表示、テーマや日付形式のカスタマイズに対応します。
-- **データ検証。** 取得結果のコピーをマスキングして保存し、SQL結果を重複件数・キー指定で比較できます。ストアドの引数と期待値・確認SELECTを保存し、回帰テストとして再実行できます。AIによるケース追加の提案と、AI未設定時の依頼ファイル出力・回答JSON読込にも対応し、内容の確認後に明示実行します。[使い方と制約](docs/DATA_VALIDATION.md)。
+- **Six integrated AI assistants.** Work with AI from the code, trace, SQL, tuning, data-generation and regression-test screens, with context prepared for each task. Choose your own OpenAI-compatible provider and model.
+- **Trace-based debugging with AI-readable evidence.** Record execution, inspect source lines and variable values, and ask AI to reconstruct a pseudo step-through from the actual trace. Analysis does not require a live Oracle `DBMS_DEBUG` session.
+- **Git versioning for source and ER diagrams.** Record stored definitions and custom diagram revisions, compare source changes, retain earlier designs, and open recovery SQL from source history.
+- **Transaction control and safer production workflows.** Execute DML in supported windows, inspect the pending transaction state, then explicitly Commit or Rollback from the main window. Read-only connection mode, connection identity colors and operation reviews help reduce accidental changes.
+- Browse and manage database objects, build and execute SQL, inspect execution plans, edit results, and import or export data.
+- Work in English or Japanese, with configurable themes and date formats.
+- **Local data validation.** Mask exported query-result copies, compare SQL results with duplicate-aware or key-based differences, and save/re-run stored-program regression cases with expected outputs and verification SELECTs. An AI assistant can propose additional cases; an external-chat request file and JSON import also work without in-app AI. Proposals require review and never run automatically. [Usage and limits](docs/DATA_VALIDATION.md).
 
-- **ベクトル検索。** Oracle／PostgreSQLのネイティブベクトル列を検索し、ローカルでの文章のベクトル化、チャンク管理、HNSW索引、完全検索と近似検索の比較、再開可能なバッチを利用できます。[設定と制約](docs/VECTOR_SEARCH.md)。
+Vector search adds Oracle/PostgreSQL native vector search, local embeddings, chunk collections, HNSW validation, resumable batches. See [setup and limitations](docs/VECTOR_SEARCH.md).
 
-## データベース開発の各工程を支援するAI
+## AI-native across the database workflow
 
-MonaBaseのAIは、汎用的なコード補完パネルだけではなく、作業中の画面に組み込まれています。
+AI is integrated into the work you are doing, rather than limited to a generic code-completion panel:
 
-| AIアシスタント | 主な用途 |
+| Assistant | How it helps |
 | --- | --- |
-| ストアド・トリガーの実装 | 対象のオブジェクト定義をコンテキストにして、プロシージャ、ファンクション、ビュー、トリガー（Oracleはパッケージ本体も）の作成・修正を依頼し、提案されたソース差分を確認します。 |
-| トレースに基づくデバッグ | 記録された実行順序、行、分岐、変数値を追い、想定と実際の動作が異なる箇所を調べます。 |
-| SQL作成 | SQLウィンドウやクエリビルダーで、関連するテーブルやビューをコンテキストにして、必要なクエリを自然言語で指示します。 |
-| SQLチューニング | 実行計画や関連定義を使ってSQLを検討し、改善案を実際の実行計画と結果で検証します。 |
-| テストデータ生成 | 必要なサンプルデータを指示し、生成ルールとプレビューを確認してから、明示的にデータを登録します。 |
-| 回帰テストのケース作成 | 確認済みの実行と業務ルールから引数・期待値・確認SQLの追加案を作成。AI未設定時は依頼ファイルと回答JSONで外部チャットと連携し、確認してから明示的に実行します。 |
+| Stored-program and trigger coding | Create or revise procedures, functions, views and triggers (plus Oracle package bodies) using selected object definitions; review the proposed source diff. |
+| Trace-based debugging | Follow recorded execution order, lines, branches and variable values; investigate where actual behavior diverged from expectations. |
+| SQL creation | Describe the query you need in the SQL window or query builder, with the relevant tables and views as context. |
+| SQL tuning | Review SQL with execution-plan information and related definitions; test proposed improvements against actual plans and results. |
+| Test-data creation | Describe the sample data you need, review generation rules and previews, then insert data deliberately. |
+| Regression test case creation | Draft additional arguments, expectations and verification SQL from reviewed calls and business rules. Exchange a request file and response JSON with an external chat when in-app AI is unavailable; review before explicit execution. |
 
-**AIがデータベースに直接接続したり、SQL実行ツールを与えられたりすることはありません。** MonaBaseは選択されたコンテキストを設定済みのAIサービスへ送信します。ソースの適用、SQLの実行、データ登録は、利用者が確認して開始する操作です。送信前のプレビューと提案差分を確認できます。対応するプログラムオブジェクトでは、Gitコミット画面で**保存済みの「採用されたAI変更要約」**を編集可能なコミットメッセージとして再利用できます。この操作自体は**新たなAIリクエストを送信しません**。ただし、AI支援を依頼する際には、選択したソースやトレースの値がAI事業者へ送信されます。
+**AI does not connect directly to your database or receive a SQL-execution tool.** MonaBase sends selected context to the configured service; source application, SQL execution and data insertion remain actions you review and initiate. Preview outgoing requests and inspect proposed differences. For supported program objects, the Git commit dialog can reuse a **previously saved, adopted AI change summary** as an editable commit message; using this summary does **not** send a new AI request. Selected source and trace values are still shared with your provider when you request AI assistance.
 
-**OpenAI互換のChat Completionsエンドポイント**とモデルを設定できます。互換性のあるクラウドサービスやローカルAIプロバイダーを選べますが、利用できる機能やコンテキスト長はサービス・モデルによって異なります。AI機能は任意です。
+Configure an **OpenAI-compatible Chat Completions endpoint** and model, including compatible hosted services or local AI providers. You are not tied to one vendor; capabilities and context limits depend on the service and model. AI support is optional.
 
-## ライブデバッグではなく、記録した実行を解析
+## Debug from recorded execution, not a live debug session
 
-MonaBaseは、対応するプログラムにトレース処理を組み込み、その実行を後から調べられる形で記録します。数千行規模のPL/SQLプログラムなど、ライブな`DBMS_DEBUG`によるデバッグが煩雑になったり不安定になったりする場面でも、取得済みトレースの解析ならデバッグ対象とデバッグ側の2セッション間で同期を維持する必要がありません。[OracleのDBMS_DEBUG公式ドキュメント](https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/DBMS_DEBUG.html)には、このライブデバッグの仕組みが説明されています。
+MonaBase instruments supported programs and records their execution for later inspection. This is especially useful for large PL/SQL programs, including multi-thousand-line programs where a live `DBMS_DEBUG` workflow can become cumbersome or unstable: inspecting a completed trace no longer depends on maintaining synchronization between the target and debugging sessions. [Oracle describes that live two-session mechanism in its DBMS_DEBUG documentation](https://docs.oracle.com/en/database/oracle/oracle-database/19/arpls/DBMS_DEBUG.html).
 
-同じ実行記録をAIの解析材料にもできます。トレースをデバッグアシスタントへ渡し、**擬似的なステップ実行**を組み立ててもらい、繰り返し実行された行やループ、記録された変数値を調べて、仮説を実行結果と照合できます。AIはソースだけでなく実行記録を根拠に推論しますが、DB上で自律的にステップ実行やSQL実行をするわけではありません。
+The same execution record gives AI something concrete to inspect. Send the trace to the debugging assistant to reconstruct a **pseudo step-by-step execution**, examine repeated lines and loops, inspect captured variable values, and check a hypothesis against the recorded run. AI can reason from execution evidence rather than source alone; it does not autonomously step or execute the database.
 
-トレース解析は**記録の再生**であり、接続したまま操作するライブデバッガではありません。対応構文、トレース量、実行時間などによる制約もあります。また、トレース記録のために計測対象プログラムを実際に動かすと、データ変更などの副作用が生じ得ます。記録時は適切なテストデータを利用してください。
+Trace analysis is recorded replay, not an attached live debugger or a guarantee of unlimited program size. Supported syntax, trace volume and runtime affect recording, and executing the instrumented program can still change data. Use representative test data when recording traces.
 
-## DB設計もGitでバージョン管理
+## Version your database design, too
 
-**カスタムER図も、ストアドソースと同様にGitで管理できる設計資料**です。レイアウトや図上のリレーションを保存し、設計変更の履歴を残して、最終的な画像だけでなく過去の設計も確認できます。ER図上のリレーションを編集しても、データベースの外部キー制約は自動変更されません。
+**Custom ER diagrams are Git-managed design artifacts**, alongside stored source. Save layouts and diagram relationships, record revisions as the design evolves, and retain earlier designs rather than keeping only a final exported image. Editing a diagram does not apply a database constraint.
 
-オブジェクトのGitタブにある**スキーマ変更レビュー**では、DBの定義とGitに記録されたソース、ローカルファイルを比較できます。一覧を再取得して差分を確認し、複数のカテゴリから関連オブジェクトを選択して1つのコミットにまとめられます。**2つの版を比較**では保存済みの任意の2バージョンを比較します。Pullで競合した場合はファイルごとに内容を確認し、テキストを解決するか片側を採用して、マージの完了または中止を選択できます。これらのGit操作によってDBへSQLが自動適用されることはありません。
+From an object's Git tab, **Schema changes** compares DB definitions with recorded Git sources and local files. Refresh the list, review differences, select related objects across categories, and record them in one commit. **Compare two revisions** compares any two saved versions. Pull conflicts open a per-file review; resolve the text or choose a side, then complete or abort the merge. These Git operations do not apply SQL to the database.
 
-## 本番環境での慎重な作業を支援
+## Designed for deliberate production work
 
-参照作業には**読み取り専用接続モード**を利用できます。MonaBaseは実行可能なSQLをチェックし、DBの読み取り専用トランザクションを利用して、更新処理、ストアド実行、トレース実行をこのモードで制限します。書き込み可能なメイン接続では、対応するSQL画面やデータ編集画面で実行したDMLを未確定のまま保持し、メイン画面上部の**Commit**または**Rollback**で確定・取り消しできます。これらは該当する接続とトランザクションの範囲で動作し、独立した任意のDBセッションまで一括制御するものではありません。接続先を示す色や操作レビューも、対象と内容の確認に役立ちます。詳しくは[トランザクション制御ガイド](https://eijiikemura.github.io/monabase/ja/guides/transaction-control/)をご覧ください。
+Use **read-only connection mode** for inspection: MonaBase checks permitted SQL, uses database read-only transactions, and blocks updates, stored execution and trace execution in this mode. On a writable main connection, DML performed in supported SQL and data-editing windows can remain uncommitted until you explicitly choose **Commit** or **Rollback** in the main window. These controls apply to the relevant connection and transaction context, not arbitrary independent database sessions. Connection colors and reviews help you confirm the target and change before execution. See the [transaction control guide](https://eijiikemura.github.io/monabase/guides/transaction-control/).
 
-これらの保護機能は、DBアカウントの最小権限設定や本番環境の変更管理手順を補完するものです。Oracle・PostgreSQL・MySQLでは対応操作が異なり、DDLによってそれ以前の変更が暗黙的にコミットされる場合もあります。**Rollbackですべての変更を取り消せるわけではありません。**
+These protections complement a least-privilege database account and your production change process. Oracle, PostgreSQL and MySQL differ in supported operations; DDL can implicitly commit earlier work under MonaBase's transaction policy, so Rollback is not a universal undo operation.
 
-## MySQL 8.4 / 9.x対応
+## MySQL 8.4 / 9.x support
 
-MySQLでも、SQL・表編集・テストデータ生成・クエリビルダー・クロス集計・ER図、ストアド／トリガーの開発・トレース解析、Git・AI支援、DBA画面を利用できます。MariaDBは対象外です。
+MySQL includes SQL and table editing, test-data generation, query building, cross-tabs, ER diagrams, stored-program/trigger development and tracing, Git/AI assistance and DBA screens. MariaDB is outside this support scope. Select MySQL to auto-detect 8.4 or 9.x; no version dropdown is needed. Dedicated fixtures verify 8.4.13 and 9.7.4. Plan compatibility on 9.x is configured only for the app session, not globally.
 
-| 機能 | MySQLの動作・違い |
+| Feature | MySQL behavior and differences |
 | --- | --- |
-| 接続・取引 | 直接／SSH接続、証明書検証付きTLS、読み取り専用に対応。編集・生成はInnoDBが対象で、DMLは主画面のCommit／Rollbackで確定・取消します。DDLは失敗時も先行変更を暗黙に確定する場合があります。 |
-| SQL・チューニング | 型付きバインド・履歴・書式設定・日付表示、推定JSON実行計画、AI依頼と外部AI向け依頼ファイルに対応。既定は接続DBで、他DBは修飾名を使います。 |
-| 開発・Git | 表・ビュー・プロシージャ・関数・トリガーのDB定義とカスタムER図を履歴管理。AIの提案は下書きで、DB変更は明示確認後です。ストアドの置換はDROP＋CREATEを伴い、失敗時の復元は明示操作です。DELIMITER付き定義の確認付き取り込みも使えます。 |
-| トレース・AIデバッグ | プロシージャ・関数・トリガーを隔離コピーで記録。明示したテスト行だけを使い、元の行・他トリガー・外部キーは含めません。カーソル・入れ子・ハンドラー等を記録しますが、結合・副問い合わせ・他ルーチン呼出し・動的SQL・COMMIT・SELECT結果セット等は未対応です。 |
-| 生成・管理 | AUTO_INCREMENT／生成列はDB管理として生成から除外。ユーザー／権限／セッション／ロック、DB作成・既定値変更に対応。ストレージ情報は参照中心で、独立シーケンス・パッケージ・マテリアライズドビュー等の固有機能は再現しません。 |
+| Connections / transactions | Direct/SSH, verified TLS and read-only connections. Editing/generation target InnoDB; Commit/Rollback controls main-session DML. DDL can implicitly commit preceding edits even when a DDL attempt fails. |
+| SQL / tuning | Typed binds, history, formatting, date display, estimated JSON plans and AI tuning or external request files. The connection database is the default; qualify objects in other databases. |
+| Development / Git | Version native table/view/procedure/function/trigger definitions and custom ER diagrams. AI adoption creates drafts; DB changes need explicit review. Routine replacement uses DROP + CREATE with explicit recovery after failure. Reviewed DELIMITER definition-file import is available. |
+| Trace / AI debugging | Record procedures/functions/triggers on isolated copies populated only with explicit test rows. Original rows, peer triggers and FKs are excluded. Cursors, nested blocks and handlers are supported; joins, subqueries, other routine calls, dynamic SQL, COMMIT and SELECT result sets are outside the trace grammar. |
+| Generation / administration | AUTO_INCREMENT/generated columns remain DB-managed. Manage users, privileges, sessions, locks and database creation/defaults; storage information is read-only. Independent sequences, packages, materialized views and other engine-specific objects are not emulated. |
 
-接続画面では「MySQL」を選ぶだけで8.4／9系を自動判別します。専用環境で8.4.13と9.7.4を検証しています。MySQL 9の実行計画形式はアプリの接続内で互換設定を行い、サーバー全体は変更しません。
+See the [online manual](https://eijiikemura.github.io/monabase/guides/getting-started/) and [detailed MySQL scope](docs/MYSQL.md). Older download artifacts may predate MySQL support; check the selected release notes.
 
-詳しくは[オンラインガイド](https://eijiikemura.github.io/monabase/ja/guides/getting-started/)と[MySQLの詳細仕様（英語）](docs/MYSQL.md)をご覧ください。古い配布ファイルはMySQLに未対応の場合があるため、ダウンロードする版のリリース説明をご確認ください。
+## Screenshots
 
-## スクリーンショット
+Stored program source history and side-by-side diffs in Git:
 
-Gitによるストアドプログラムの履歴と左右のソース差分：
+![Oracle stored function source history showing three Git revisions and a source diff](docs/screenshots/git-source-history.png)
 
-![OracleのストアドファンクションのGit履歴（3版）とソース差分](docs/screenshots/git-source-history-ja.png)
+Integrated AI coding with selected database context, a real response, and reviewed source changes:
 
-対象DBのコンテキストを使ったAIコーディングと、応答・変更提案の確認：
+![AI assistant showing a real request, its response, and the generated source comments](docs/screenshots/ai-coding-assistant.png)
 
-![日本語UIのAIアシスタントとストアドのソース](docs/screenshots/manual/ja/ai-coding-assistant.png)
+SQL editing and order results in Oracle:
 
-OracleのSQL編集画面と受注データの検索結果：
+![Oracle SQL workspace showing a fictional order summary](docs/screenshots/sql-workspace.png)
 
-![架空の受注サマリーを表示したOracleのSQLワークスペース](docs/screenshots/manual/ja/sql-workspace.png)
+Custom ER diagrams in PostgreSQL—the saved diagram can also be versioned in Git:
 
-PostgreSQLのカスタムER図（保存した図はGitで履歴管理可能）：
+![PostgreSQL ER diagram showing customers, orders, order items, and products](docs/screenshots/er-diagram.png)
 
-![顧客・注文・注文明細・商品を表示するPostgreSQLのER図](docs/screenshots/er-diagram-ja.png)
+Recorded execution steps and variable values in Oracle, available as evidence for the AI debugging assistant:
 
-AIデバッグの根拠として利用できる、Oracleの実行ステップと変数値の記録：
+![Oracle execution trace paused at the calculated order total](docs/screenshots/trace-debugging.png)
 
-![注文金額の計算行で停止したOracleのトレース解析](docs/screenshots/manual/ja/trace-debugging.png)
+These captures use fictional demo data. Connection labels are anonymized. See the [screenshot walkthrough and demo SQL](docs/SCREENSHOTS.md) to reproduce the workflow.
 
-これらの画像は架空のデモデータで作成しています。接続先ラベルは匿名化しています。再現方法は[スクリーンショットの撮影手順とデモSQL](docs/SCREENSHOTS.md)をご覧ください。
+## Connection setup
 
-## 接続設定
+![MonaBase connection setup in English](docs/screenshots/login.png)
 
-![日本語表示のMonaBase接続設定画面](docs/screenshots/login.png)
+## Website and manual
 
-## 公式サイトとマニュアル
+The Astro + Starlight project in [`website/`](website/README.md) provides a bilingual landing page and screen-by-screen guides, including [Getting Started](https://eijiikemura.github.io/monabase/guides/getting-started/), [transaction control](https://eijiikemura.github.io/monabase/guides/transaction-control/), [contact](https://eijiikemura.github.io/monabase/guides/contact/) and the [privacy policy](https://eijiikemura.github.io/monabase/guides/privacy-policy/). See its README for local preview, `i18n:extract`, validation and GitHub Pages publication. Website dependencies are separate from the desktop app.
 
-[`website/`](website/README.md)にあるAstro + Starlightプロジェクトで、日本語・英語のトップページと、画面ごとのマニュアルを管理しています。[はじめて使う](https://eijiikemura.github.io/monabase/ja/guides/getting-started/)、[トランザクション制御](https://eijiikemura.github.io/monabase/ja/guides/transaction-control/)、[お問い合わせ](https://eijiikemura.github.io/monabase/ja/guides/contact/)、[プライバシーポリシー](https://eijiikemura.github.io/monabase/ja/guides/privacy-policy/)などがあり、Oracle／PostgreSQL／MySQLの対応バッジも表示されます。ローカルプレビュー、`i18n:extract`、検証、GitHub Pagesへの公開方法は`website/README.md`をご覧ください。Webサイトの依存関係はデスクトップアプリとは独立しています。
+## Development setup
 
-## 開発環境の準備
+The desktop app uses Electron 44. Distribution targets are Windows x64 and macOS 13+ Apple Silicon (arm64). Intel Mac packages are not provided. Linux common and real-DB tests remain enabled.
 
-デスクトップアプリはElectron 44を使用しています。Windows x64とmacOS 13以上のApple Silicon（arm64）を配布対象とします。Intel Mac向けは提供しません。Linux上の共通・実DBテストも継続します。
-
-Node.js 22.12以降、npm、およびDB操作を行うためのOracle・PostgreSQL・MySQLのいずれかの環境を用意してください。
+Use Node.js 22.12 or later, npm, and access to an Oracle, PostgreSQL or MySQL database for interactive database operations.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-開発コマンドではViteとElectronを同時に起動します。Oracle・PostgreSQL・MySQLのいずれかを用意し、ログイン画面で接続を設定してください。OracleのOS認証には64bit版Oracle Clientが必要で、設定画面でそのフォルダーを選択します。SSHトンネル接続では初回にサーバーのフィンガープリントを確認します。保存済みのホスト鍵が変わると接続をブロックします。AIは任意機能で、使用時にはAI設定画面から互換エンドポイントとモデルを指定します。
+The development command starts Vite and Electron together. Prepare an Oracle, PostgreSQL or MySQL database and configure its connection on the login screen. Oracle OS authentication requires a 64-bit Oracle Client; select its folder in Settings. SSH tunnel connections ask you to verify the server's fingerprint on first use; a changed saved key blocks the connection. AI support is optional and requires a compatible endpoint and model configured in the AI settings screen.
 
-SSH秘密鍵ファイルの上限は1MiB、PostgreSQLのカスタムCA証明書バンドルは4MiB、MySQLのCA証明書PEMは1MiBが上限です。通常ファイルへのシンボリックリンクも使用できます。アプリはこれらのファイルを読み取りますが、ファイルの内容やアクセス権は変更しません。
+SSH private-key files are limited to 1 MiB, and custom PostgreSQL CA certificate bundles to 4 MiB (MySQL CA PEM files: 1 MiB). Selected links to regular files are supported; the application reads these files without changing their contents or permissions.
 
-## 検証とビルド
+## Validation
 
 ```sh
 npm run check
 npm run build:renderer
 ```
 
-`check`ではlint、TypeScriptの型チェック、テストスイートを実行します。テストではDBの模擬実装を使うため、通常は実DBを必要としません。レンダラーのビルドでは、デスクトップ用インストーラーを作成せずにWebアプリ部分を確認します。
+`check` runs lint, TypeScript checking, and the test suite. Tests use database doubles and do not require a live database. The renderer build checks the web application without creating a desktop installer.
 
 ```sh
 npm run build
 npm run build:win
 ```
 
-これらのコマンドでデスクトップアプリの成果物を`release/`に作成します。CIはLinuxで共通テストを実行し、Windows・macOSで展開済みアプリをビルド・検証します。別のワークフローでは、使い捨てのPostgreSQL／Oracle／MySQL環境とElectronサイドバー操作をテストします。詳細は[テストガイド](docs/TESTING.md)をご覧ください。インストーラー作成、署名、追加のDB・バージョン検証は[リリースチェックリスト](docs/RELEASE_CHECKLIST.md)に従います。
+These commands create desktop artifacts in `release/`. CI runs common tests on Linux and builds and verifies unpacked applications on Windows and macOS. A separate workflow tests disposable PostgreSQL, Oracle and MySQL databases and Electron sidebar operations; see [the testing guide](docs/TESTING.md). Installer creation, signing, and additional database/version checks follow [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md).
 
-Windows向けにはインストーラー版とポータブル版のEXEを別々に作成します。Mac版も正式に提供します。Mac版はDeveloper ID署名・Apple公証済みDMGです。DMGを開き、MonaBaseをアプリケーションへ移し、DMGを取り出してから起動してください。詳細は[Mac配布手順](docs/MACOS_DISTRIBUTION.md)を参照してください。手動実行の**Prepare release**ワークフローでは、Windows x64のビルドを行い、GitHub Artifact Attestationsとチェックサムを生成して、**下書きのGitHub Release**に添付します。通常のpushだけではリリースは公開されません。バージョンタグ、公開、ダウンロード検証の手順は[リリース手順](docs/RELEASE_CHECKLIST.md#prepare-a-github-release)をご覧ください。Windows配布物はコード署名されておらず、AttestationはOSのコード署名の代わりにはなりません。Mac版はローカルで署名・公証したDMGとSHA256SUMS-mac-arm64を手動で添付します。手動Mac版にはGitHub Artifact Attestationは付与されません。
+Windows builds produce separate installer and portable EXEs. macOS Apple Silicon DMGs are Developer ID-signed, Apple-notarized and stapled. Open the DMG, drag MonaBase to Applications, eject the DMG and launch from Applications. See [macOS distribution](docs/MACOS_DISTRIBUTION.md) for the separate local signing/notarization workflow; its verified DMG and `SHA256SUMS-mac-arm64` are attached manually. The manual **Prepare release** workflow builds Windows x64, generates GitHub Artifact Attestations and checksums, and attaches the files to a **draft** GitHub Release. Ordinary pushes do not publish releases. See the [release instructions](docs/RELEASE_CHECKLIST.md#prepare-a-github-release) for version tags, publication and download verification. The Windows artifacts are unsigned; their attestations do not replace OS code signing. The manually built Mac DMG has Apple notarization but no GitHub Artifact Attestation. Windows SmartScreen may warn about an unrecognized or unsigned app. **Verify the source and release files before proceeding**; do not disable SmartScreen globally. See the [installation guide](https://eijiikemura.github.io/monabase/guides/getting-started/) for more information. A Microsoft Store listing should be treated as available only after it is published.
 
-署名のないWindowsアプリはSmartScreenによって警告される場合があります。**続行する前に配布元とリリースファイルを確認**してください。SmartScreen全体を無効にしないでください。詳しくは[インストールガイド](https://eijiikemura.github.io/monabase/ja/guides/getting-started/)を参照してください。Microsoft Store版は、実際に公開されてから利用可能な配布方法として案内します。
+Microsoft Store AppX builds use `npm run build:store`; see the [Store packaging guide](docs/MICROSOFT_STORE.md) for branded tile assets and archive verification.
 
-Microsoft Store用AppXは `npm run build:store` で作成します。タイル画像とパッケージ内部の確認方法は[Store向け配布ガイド](docs/MICROSOFT_STORE.md)を参照してください。
+## Configuration and local data
 
-## 設定とローカルデータ
+The app selects English or Japanese based on the system language unless a saved language preference exists. `settings.example.json` documents settings; it is not loaded automatically.
 
-言語設定が保存されていない場合、アプリはOSの言語に応じて日本語または英語を選択します。`settings.example.json`は設定例であり、自動読み込みされません。
+Local settings, database Git workspaces, AI history, traces, and release artifacts are excluded from source control. In the desktop app, database and SSH passwords and AI API keys are encrypted with the operating system's secure storage when saved. If secure storage is unavailable, new credentials are kept only for the current session. Unreadable saved credentials are retained and the settings screen displays a warning. macOS may request Keychain access after an application/runtime update.
 
-ローカル設定、DBのGitワークスペース、AI履歴、トレース、リリース成果物はソース管理の対象から除外されます。デスクトップ版のDB・SSHのパスワードとAI APIキーは、保存時にOSのセキュアストレージを使って暗号化されます。セキュアストレージを利用できない場合、新しい資格情報は現在のセッションでのみ保持します。保存済みの資格情報を読み取れない場合も、そのデータを勝手に削除せず、設定画面に警告を表示します。Macではアプリや実行環境の更新後、キーチェーンへのアクセス許可を求められる場合があります。
+Settings, Git workspaces, AI history, and traces use the project working directory during development, the OS application data directory in installed builds, and the launcher directory in Windows portable builds. Connection profiles, SQL history, and AI connection settings use the OS application data directory in every mode. Missing legacy workspace data is copied without replacing existing destinations or deleting originals. See the [release guide](docs/RELEASE_CHECKLIST.md#data-location-and-migration) for the full policy.
 
-設定、Gitワークスペース、AI履歴、トレースは、開発時にはプロジェクトの作業ディレクトリ、インストール版ではOSのアプリケーションデータディレクトリ、Windowsポータブル版ではランチャーのディレクトリを使用します。接続プロファイル、SQL履歴、AI接続設定は、いずれの起動形態でもOSのアプリケーションデータディレクトリを使用します。既存のワークスペースデータの移行時は、移行先にあるファイルを置き換えたり元データを削除したりせず、不足する旧データをコピーします。詳しくは[リリースガイド](docs/RELEASE_CHECKLIST.md#data-location-and-migration)を参照してください。
+### Existing trace and PostgreSQL history files
 
-### 既存のトレース・PostgreSQL履歴ファイル
+Traces are now scoped to their connection, schema, object kind, exact name, and
+PostgreSQL input argument types. Existing `trace_NAME.json` files remain on disk;
+run the trace again to create a result for the current connection. PostgreSQL
+routine Git and AI histories now distinguish overloads. Previous name-only files
+are preserved, and new history starts with the next save or commit. See
+[identity and compatibility details](docs/ARCHITECTURE.md#routine-and-trace-identities).
 
-現在のトレースは、接続、スキーマ、オブジェクト種別、正確なオブジェクト名、PostgreSQLの入力引数型を区別して保存します。旧形式の`trace_NAME.json`ファイルは削除されずディスクに残ります。現在の接続に対応する記録が必要な場合は、トレースを再実行してください。PostgreSQLのルーチンに関するGit・AI履歴もオーバーロードを区別するようになりました。従来の名前だけによる履歴ファイルは保持され、新しい履歴は次の保存またはコミットから記録されます。詳しくは[識別情報と互換性](docs/ARCHITECTURE.md#routine-and-trace-identities)をご覧ください。
+Other database source objects now use collision-resistant filenames under
+`.objects-v2`. Existing SQL files remain intact; verified legacy definitions are
+included in source history. See [Git storage and compatibility](docs/ARCHITECTURE.md#git-failures).
 
-その他のDBソースオブジェクトでは、`.objects-v2`の下に衝突を起こしにくいファイル名を使用します。既存のSQLファイルはそのまま保持され、検証済みの旧定義はソース履歴に含まれます。詳しくは[Gitの保存と互換性](docs/ARCHITECTURE.md#git-failures)をご覧ください。
+## Contributing
 
-## 開発への参加
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the code layout. Translation conventions are described in [docs/INTERNATIONALIZATION.md](docs/INTERNATIONALIZATION.md).
 
-開発手順は[CONTRIBUTING.md](CONTRIBUTING.md)、コード構成は[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)、翻訳ルールは[docs/INTERNATIONALIZATION.md](docs/INTERNATIONALIZATION.md)をご覧ください。
+Please use [Issues](https://github.com/eijiikemura/monabase/issues) for reproducible bugs and [Discussions](https://github.com/eijiikemura/monabase/discussions) for questions and broader feature proposals. Remove connection credentials, private database definitions, personal information and production data from examples and screenshots.
 
-再現可能な不具合は[Issues](https://github.com/eijiikemura/monabase/issues)、使い方の質問や広い範囲の機能提案は[Discussions](https://github.com/eijiikemura/monabase/discussions)をご利用ください。サンプルやスクリーンショットには、接続資格情報、非公開のDB定義、個人情報、本番データを含めないでください。
+## License
 
-## ライセンス
+MonaBase is licensed under the [Apache License 2.0](LICENSE). Third-party components retain their respective licenses.
 
-MonaBaseは[Apache License 2.0](LICENSE)で公開しています。第三者コンポーネントにはそれぞれのライセンスが適用されます。
+Copyright 2026 eiji ikemura. Unless otherwise indicated, this license applies to
+MonaBase's original source code, tests, examples, documentation, configuration and
+artwork. Source files carry a short copyright notice and
+`SPDX-License-Identifier: Apache-2.0`. Formats that cannot carry comments, such as
+JSON and PNG, are covered by this repository-level declaration and the LICENSE
+file. Existing third-party notices and licenses remain applicable.
 
-Copyright 2026 eiji ikemura. 特に断りのない限り、このライセンスはMonaBase独自のソースコード、テスト、サンプル、ドキュメント、設定、画像・アートワークに適用されます。ソースファイルには短い著作権表示と`SPDX-License-Identifier: Apache-2.0`を記載しています。JSONやPNGなどコメントを記載できない形式も、このリポジトリの宣言とLICENSEファイルの対象です。既存の第三者の著作権表示やライセンスは引き続き適用されます。
+Website: [MonaBase official site](https://eijiikemura.github.io/monabase/) · [English manual](https://eijiikemura.github.io/monabase/guides/getting-started/) · [日本語マニュアル](https://eijiikemura.github.io/monabase/ja/guides/getting-started/)
 
-公式サイト：[MonaBase](https://eijiikemura.github.io/monabase/) · [日本語マニュアル](https://eijiikemura.github.io/monabase/ja/guides/getting-started/) · [English manual](https://eijiikemura.github.io/monabase/guides/getting-started/)
 
-## フィードバックとメンテナンス
+## Feedback and maintenance
 
-このプロジェクトでは**Pull Requestを受け付けていません**。不具合は[Issues](https://github.com/eijiikemura/monabase/issues)、使い方の質問や機能アイデアは[Discussions](https://github.com/eijiikemura/monabase/discussions)をご利用ください。セキュリティ上の問題はGitHubの**非公開脆弱性報告**（Security → **Report a vulnerability**）から報告してください。詳しくは[SECURITY.md](SECURITY.md)と[CIのセキュリティ資料](docs/CI_SECURITY.md)を参照してください。
+This project does not accept pull requests. Use [Issues](https://github.com/eijiikemura/monabase/issues) for bugs, [Discussions](https://github.com/eijiikemura/monabase/discussions) for questions and feature ideas, and GitHub **Private Vulnerability Reporting** (Security → **Report a vulnerability**) for security reports. See [SECURITY.md](SECURITY.md) and [CI security](docs/CI_SECURITY.md) for reporting and the maintainer-only workflow.
 
-## お問い合わせ
 
-- **不具合の報告：** [GitHub Issues](https://github.com/eijiikemura/monabase/issues)
-- **使い方の質問・機能の提案：** [GitHub Discussions](https://github.com/eijiikemura/monabase/discussions)
-- **セキュリティ上の脆弱性：** [GitHub Security](https://github.com/eijiikemura/monabase/security) → **Report a vulnerability**（非公開で報告。公開Issueには投稿しないでください）
-- **その他の非公開相談：** [X @eijiikemura](https://x.com/eijiikemura)のDM。フォロー関係にかかわらずメッセージリクエストを受け付け、スパムフィルターで確認します。すべての問い合わせへの返信を保証するものではありません。Xアカウントを持たない方の一般相談向けに、メールやその他の非公開窓口は設けていません。
+## Support & Communication
 
-詳しくは[お問い合わせページ](https://eijiikemura.github.io/monabase/ja/guides/contact/)と[プライバシーポリシー](https://eijiikemura.github.io/monabase/ja/guides/privacy-policy/)をご覧ください。GitHub・Xのメッセージには、各サービスのプライバシーポリシーが適用されます。
+- **Bug reports:** [GitHub Issues](https://github.com/eijiikemura/monabase/issues).
+- **Usage questions and feature ideas:** [GitHub Discussions](https://github.com/eijiikemura/monabase/discussions).
+- **Security vulnerabilities:** [GitHub Security](https://github.com/eijiikemura/monabase/security) → **Report a vulnerability** (private reporting; do not open a public issue).
+- **Other private inquiries:** [X @eijiikemura](https://x.com/eijiikemura) via DM. Message requests are accepted regardless of follow status and filtered for spam; a reply is not guaranteed. There is no email or private general-inquiry alternative for people without an X account.
 
-英語での問い合わせには、AI翻訳を使って回答する場合があります。
+See the [contact page](https://eijiikemura.github.io/monabase/guides/contact/) and [privacy policy](https://eijiikemura.github.io/monabase/guides/privacy-policy/) for details. GitHub and X handle messages under their respective privacy policies.
 
-**注意：** 公開Issue・Discussions・DMには、パスワード、APIキー、接続資格情報、非公開ソース、個人情報、機密性の高いDBデータを送らないでください。脆弱性は公開せず、非公開の報告機能を利用してください。
+English is not my first language, so I may use AI-assisted translation when communicating in English. Thank you for your understanding!
 
-## ベクトル検索
+**Note:** Do not send passwords, API keys, credentials, private source, personal information, or sensitive database data in public issues, discussions, or DMs. Do not disclose vulnerabilities publicly before reporting them privately.
 
-Oracle／PostgreSQLで、文章を意味で探すベクトル検索を利用できます。［表示］→［ベクトル検索］から、ローカルでの文章のベクトル化、チャンク管理、HNSW索引の確認、完全検索と近似検索の比較を行えます。初回だけモデルを明示的に取得し、その後は文章を外部へ送らずPC内でベクトルを生成します。既存の外部モデルのベクトルは数値のJSON配列で検索できます。
+## Vector search
 
-| DB | ベクトル検索の最低要件 | 実機確認環境 |
+Oracle/PostgreSQL vector search finds passages by meaning. Open **View → Vector search** to generate local embeddings, manage chunks, review HNSW indexes and compare exact/approximate searches. Prepare the model explicitly once; subsequent embedding inference stays on your computer. Existing external-model vectors can be queried with a numeric JSON array.
+
+| Database | Minimum vector-search prerequisites | Verified configuration |
 | --- | --- | --- |
-| Oracle | Oracle Database 23ai（23.4以降）、COMPATIBLE ≥ 23.4.0。HNSWにはベクトルプールと索引作成権限も必要 | Oracle AI Database Free 23.26.3.0.0 |
-| PostgreSQL | PostgreSQL 13以降＋pgvector 0.5.0以降（HNSW）。DB版に対応する拡張を接続先で有効化 | PostgreSQL 16.16＋pgvector 0.8.7 |
+| Oracle | Oracle Database 23ai (23.4+), COMPATIBLE ≥ 23.4.0. HNSW also needs vector-pool memory and index privileges | Oracle AI Database Free 23.26.3.0.0 |
+| PostgreSQL | PostgreSQL 13+ with pgvector 0.5.0+ for HNSW; enable a compatible extension in the connected database | PostgreSQL 16.16 + pgvector 0.8.7 |
 
-これは技術的な最低条件で、古い組合せの実機確認済みを意味しません。運用は保守対象のDBを推奨します。Oracleの追加機能では、さらに新しいRU／COMPATIBLEが必要な場合があります。MySQLのベクトル検索は対象外です。[要件の根拠と操作方法](docs/VECTOR_SEARCH.md#requirements)をご確認ください。
+These technical prerequisites do not mean earlier combinations have been tested. Use maintained DB releases for deployment. Later Oracle vector features may require a newer RU / COMPATIBLE value. MySQL vector search is not included. See [requirements and references](docs/VECTOR_SEARCH.md#requirements).
 
-同じ検索プロファイルを再開可能なバッチでも利用できます。GUIの更新は手動Commit／Rollback、バッチは独立した接続で一定件数ごとにCommitします。
+Reuse profiles in resumable batch jobs. GUI writes use explicit Commit/Rollback, while batches commit their independent connections periodically.
 
-### ベクトル検索のAI設定・オフライン利用・再生成
+### AI configuration, offline models and regeneration
 
-- **AIで設定を作る：** 目的と実際の列定義から依頼を準備し、指定JSONの回答を検証。変更前後を確認して同意すると、未保存の画面設定へ反映できます。AI未設定時も依頼ファイルを外部AIチャットへ渡し、回答JSONを読み込めます。反映だけでは保存・SQL/DDL・生成・Commitを実行しません。
-- **別PCからモデルを持ち込む：** ネット接続可能なMonaBaseでモデルを準備し、設定された保存先フォルダ全体をコピー。オフラインPCのモデル保存先へ指定して適用します。ONNX本体だけでなく辞書・設定・`monabase-model.json`も必要です。専用ZIP取込ボタンはありません。通常の生成/検索はキャッシュだけを使います。対象OSのMonaBaseとDB接続を別途準備してください。
-- **モデルを固定する：** `Xenova/multilingual-e5-small`の版`761b726dd34fb83930e26aab4e9ac3899aa1fa78`を固定しています。登録文章と検索文は、同じモデルの版・対応する変換条件でベクトル化する必要があります。次元数だけを合わせても、異なるモデルのベクトルを混ぜて比較できません。［モデルを準備］は固定版を取得する操作で、最新版へ更新する操作ではありません。
-- **登録済み文章を再生成する：** 少量は生成プレビュー（先頭最大5文書）、全体は新しいジョブIDのバッチで処理します。管理用コレクションでは同じ文章/モデル/チャンク条件は省略されます。全件強制作成ボタンはなく、モデル/版の選択・自動移行も未対応です。別モデル/版を使うには、対応アプリとプロファイル移行が必要です。
+- **AI configuration:** prepare a request from your goal and real column definitions, validate the structured JSON answer, review differences and explicitly adopt an unsaved screen draft. External AI chats use the same request/answer files. Adoption does not save profiles, execute SQL/DDL, generate embeddings, commit or start jobs.
+- **Offline model transfer:** prepare the model on an online MonaBase PC, copy the complete configured cache and select its root on the offline machine. Include ONNX weights, tokenizer/configuration files and `monabase-model.json`; an ONNX file alone is insufficient. There is no special ZIP-import button. Normal generation/search startup are cache-only. Prepare the target OS edition of MonaBase and DB connectivity separately.
+- **Pinned conversion:** the model is `Xenova/multilingual-e5-small` at revision `761b726dd34fb83930e26aab4e9ac3899aa1fa78`. Registered text and queries must use the same model revision and matching conversion rules. Matching dimensions alone does not make different models compatible. Model preparation fetches this fixed revision; it does not upgrade to upstream latest.
+- **Regeneration:** the GUI preview handles the first five documents; a new batch job handles the full source. Managed collections skip unchanged text/model/chunk definitions. There is no force-all regeneration button, arbitrary model/revision picker or automatic migration. Another model/revision requires compatible application and profile-migration support first.
 
-既存のコレクションを安全に残すには、**変更前の結果を保存 → 新プロファイル・別コレクションを作成 → プレビュー確認 → 新規バッチ → 同じ質問で元文書を比較 → 索引確認 → 検証済みの新プロファイルへ切替**の順に進めます。DDLの暗黙Commitとバッチの独立Commitに注意し、戻せる旧環境を保持してください。新プロファイルではチャンクIDが変わるため、`SOURCE_ID`や本文を確認し、旧IDの期待値をそのまま流用しないでください。モデルの版が変わる場合は、先に対応版の移行手順を確認します。
+To retain the serving collection, **record baseline results → create a new profile and separate collection → inspect a preview → start a new batch → compare the same questions by source document → review indexes → stop active jobs and change selected profiles → restart**. DDL may implicitly commit and batches commit independently. Keep a tested old deployment for rollback. Chunk IDs change with a new profile: inspect `SOURCE_ID`/content rather than blindly reusing old ID expectations. For a future model revision change, follow the compatible release's migration procedure first.
 
-[日英オンラインガイド](https://eijiikemura.github.io/monabase/ja/guides/vector-search/)／[詳細仕様](docs/VECTOR_SEARCH.md)
+[Online guide](https://eijiikemura.github.io/monabase/guides/vector-search/) / [Detailed behavior](docs/VECTOR_SEARCH.md)

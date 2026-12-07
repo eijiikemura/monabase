@@ -209,7 +209,7 @@ The three shared validation tools add `data-masking.png`, `result-comparison.png
 
 ## Localized README feature tours
 
-The default [README](../README.md) is Japanese. [README.en.md](../README.en.md) is the English edition; both link to each other. The previous root README.ja.md content now lives in README.md. The website remains English-first with Japanese localization.
+The default [README](../README.md) is English. [README.ja.md](../README.ja.md) is the Japanese edition; both link to each other and display the feature tour in the matching UI language. The website remains English-first with Japanese localization.
 
 - Japanese: [monabase-overview.ja.gif](screenshots/monabase-overview.ja.gif)
 - English: [monabase-overview.en.gif](screenshots/monabase-overview.en.gif)

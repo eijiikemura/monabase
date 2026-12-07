@@ -531,4 +531,4 @@ Do not replace artifacts or move tags of an already published release.
 
 ## Release-note language
 
-GitHub Release descriptions, summaries of changes, known issues and download guidance are written in Japanese first, followed by an English translation. The Prepare release workflow creates a bilingual draft template; replace or expand it with the actual changes and validation for that version before publication. Commit messages remain English. This policy applies to newly prepared releases and does not rewrite existing published releases. Source/website updates alone do not create a version tag or distribute a new app build.
+GitHub Release descriptions, summaries of changes, known issues and download guidance are written in English first, followed by a Japanese translation. The Prepare release workflow creates a bilingual draft template; replace or expand it with the actual changes and validation for that version before publication. Commit messages remain English. This policy applies to newly prepared releases and does not rewrite existing published releases. Source/website updates alone do not create a version tag or distribute a new app build.

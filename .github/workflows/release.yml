@@ -155,13 +155,13 @@ jobs:
           sha256sum --check --strict SHA256SUMS
           notes="$RUNNER_TEMP/release-notes.md"
           cat > "$notes" <<'RELEASE_NOTES'
-          ## 日本語
-          Windows x64向けのインストーラー版とポータブル版です。Mac版は別途、署名・公証を検証したDMGを添付します。コード署名は行っていないため、Windows SmartScreenの警告が表示される場合があります。
-          公開前に、この説明へ今回の変更点・注意事項・動作確認結果を日本語で記載し、その後に英語を併記してください。
-
           ## English
-          Windows x64 installer/portable builds. Attach the separately signed, notarized and verified Mac DMG before publication. These files are not code-signed; Windows SmartScreen may display a warning.
-          Before publishing, describe the changes, limitations and validation in Japanese first, followed by an English translation.
+          Windows x64 installer/portable builds. Attach the separately signed, notarized and verified Mac DMG before publication. The Windows EXEs are not code-signed; Windows SmartScreen may display a warning.
+          Before publishing, describe this version's changes, limitations and validation in English first, followed by a Japanese translation.
+
+          ## 日本語
+          Windows x64向けのインストーラー版とポータブル版です。Mac版は別途、署名・公証を検証したDMGを添付します。WindowsのEXEにはコード署名がないため、SmartScreenの警告が表示される場合があります。
+          公開前に、この版の変更点・注意事項・動作確認結果を英語で記載し、その後に日本語訳を併記してください。
 
           Verify downloads with: gh attestation verify FILE --repo OWNER/REPO
           RELEASE_NOTES

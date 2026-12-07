@@ -5,7 +5,7 @@
 AstroとStarlightで構築した、英語を基本とする製品トップページと日英対応の画面別マニュアルです。デスクトップアプリとは独立したnpmプロジェクトで、Webサイトの依存ライブラリを導入してもアプリ本体の依存関係には影響しません。
 
 - [英語サイト](https://eijiikemura.github.io/monabase/) · [日本語サイト](https://eijiikemura.github.io/monabase/ja/)
-- [製品README（英語）](../README.en.md) · [製品README（日本語）](../README.md)
+- [製品README（英語）](../README.md) · [製品README（日本語）](../README.ja.md)
 
 ## ローカル開発
 

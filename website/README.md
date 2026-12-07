@@ -7,7 +7,7 @@ with Astro and Starlight. This is an independent npm project: installing it does
 change the desktop app's dependency tree.
 
 - [English website](https://eijiikemura.github.io/monabase/) · [Japanese website](https://eijiikemura.github.io/monabase/ja/)
-- [Desktop project README](../README.en.md) · [日本語の製品README](../README.md)
+- [Desktop project README](../README.md) · [日本語の製品README](../README.ja.md)
 
 ## Local development
 
