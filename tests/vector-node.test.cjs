@@ -2,6 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {spawnSync}=require('node:child_process');
+// ACL scripts only inspect a temporary path; their error output contains no secret file contents.
+if(process.platform==='win32'){
+ const childProcess=require('node:child_process');
+ childProcess.spawnSync=(command,args,options)=>{
+  const result=spawnSync(command,args,options);
+  if(command==='powershell.exe'&&options?.env?.MONABASE_ACL_PATH&&result.status!==0)console.error('Windows ACL test diagnostic:',result.error?.code||result.status,result.stderr);
+  return result;
+ };
+}
 const {initialize,argumentsFor}=require('../scripts/vector-server.cjs');
 const {loadNodeConfig,sshVerifier}=require('../electron/vector/nodeConfig');
 const {secretFile,readFile}=require('../electron/vector/nodeFiles');
